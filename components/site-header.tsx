@@ -86,7 +86,7 @@ export function SiteHeader() {
             </div>
             <Link href="/#diamonds" onClick={() => setMobile(false)}>Diamonds</Link>
             <Link href="/bespoke" onClick={() => setMobile(false)}>Bespoke</Link>
-            <Link href="/#heritage" onClick={() => setMobile(false)}>About Us</Link>
+            <Link href="/about" onClick={() => setMobile(false)}>About Us</Link>
             <Link href="/#trade" onClick={() => setMobile(false)}>Trade</Link>
           </nav>
           <Brand />

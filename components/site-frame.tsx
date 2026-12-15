@@ -22,7 +22,7 @@ export async function SiteFrame({ children }: { children: React.ReactNode }) {
             <h2>Discover</h2><Link href="/collections">Shop collections</Link><Link href="/education">Diamond education</Link><Link href="/#categories">Shop by category</Link>
           </nav>
           <nav aria-label="About and trade">
-            <h2>Orelien</h2><Link href="/#heritage">About us</Link><Link href="/bespoke">Bespoke</Link><Link href="/#craftsmanship">Craftsmanship</Link><Link href="/#trade">Trade & private label</Link>
+            <h2>Orelien</h2><Link href="/about">About us</Link><Link href="/bespoke">Bespoke</Link><Link href="/#craftsmanship">Craftsmanship</Link><Link href="/#trade">Trade & private label</Link>
           </nav>
           <nav aria-label="Customer care">
             <h2>Customer care</h2><Link href="/customer-care#contact">Contact</Link><Link href="/customer-care#policies">Policies</Link><RegionControl />

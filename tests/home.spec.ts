@@ -82,3 +82,37 @@ test("mobile navigation and education, bespoke and care links", async ({ page })
   await page.getByRole("link", { name: "Policies", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Policies" })).toBeVisible();
 });
+
+test("About Us opens a dedicated page from desktop, mobile and the homepage story", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 950 });
+  await page.goto("/");
+  const headerAbout = page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "About Us" });
+  const title = page.getByRole("heading", { level: 1, name: "About Orelien Diamonds" });
+
+  await headerAbout.click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(title).toBeInViewport();
+  await headerAbout.click();
+  await expect(title).toBeInViewport();
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Discover our approach" }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(title).toBeInViewport();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/collections");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await headerAbout.click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(title).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  await page.goto("/collections");
+  await page.getByRole("contentinfo").getByRole("link", { name: "About us" }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(title).toBeInViewport();
+  await page.getByRole("link", { name: "Explore the collections" }).click();
+  await expect(page).toHaveURL(/\/collections$/);
+});

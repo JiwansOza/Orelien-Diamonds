@@ -42,7 +42,7 @@ export default function Home() {
             <p className="eyebrow">Our story</p>
             <h2 id="heritage-title">From diamond<br />to fine jewellery.</h2>
             <p>Orelien’s approach draws on Vraj Lase’s diamond-processing heritage. It pairs an understanding of the stone with an eye for jewellery made to be worn often.</p>
-            <a className="text-link" href="#craftsmanship">Discover our approach <ArrowUpRight aria-hidden="true" size={15} strokeWidth={1.5} /></a>
+            <Link className="text-link" href="/about">Discover our approach <ArrowUpRight aria-hidden="true" size={15} strokeWidth={1.5} /></Link>
           </div>
         </div>
       </section>
