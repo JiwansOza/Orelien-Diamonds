@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { categories, collectionPath, productsFor, type Collection } from "@/lib/catalog";
+import { categories, collectionPath, productsFor, type Collection, isUploadedPhoto } from "@/lib/catalog";
 import { getCatalogue } from "@/lib/catalogue-server";
 import { media } from "@/lib/media";
 import { Breadcrumbs } from "./breadcrumbs";
@@ -23,7 +23,7 @@ export async function CollectionPage({ collection }: { collection: Collection })
             <p>{collection.description}</p>
           </div>
           <div className={`catalogue-hero-photo${editorial || !item ? "" : " catalogue-hero-photo-product"}`}>
-            <Image src={editorial || !item ? media.sizes : item.image}
+            <Image src={editorial || !item ? media.sizes : item.image} unoptimized={Boolean(!editorial && item && isUploadedPhoto(item.image))}
               alt={editorial || !item ? "Three solitaire diamond rings worn on a hand against ivory silk" : item.alt}
               fill preload sizes="(max-width: 700px) 92vw, 47vw" />
           </div>

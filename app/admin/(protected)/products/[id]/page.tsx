@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ProductPhotos } from "@/components/admin/product-photos";
+import { productPhotoList } from "@/lib/product-photos";
 import { ProductForm } from "@/components/admin/product-form";
 import { requireAdmin } from "@/lib/admin-auth";
 import { catalogueImages, sizesFor } from "@/lib/admin-catalogue";
@@ -15,7 +17,7 @@ export default async function EditProduct({ params, searchParams }: Props) {
     searchParams,
     getDb().product.findUnique({
       where: { id },
-      include: { variants: { orderBy: [{ displayOrder: "asc" }, { id: "asc" }], include: { inventory: true } } },
+      include: { photos: productPhotoList, variants: { orderBy: [{ displayOrder: "asc" }, { id: "asc" }], include: { inventory: true } } },
     }),
     catalogueImages(),
   ]);
@@ -26,15 +28,18 @@ export default async function EditProduct({ params, searchParams }: Props) {
     <>
       <div className="admin-page-heading">
         <div><h1>{product.name}</h1><p>{product.active ? "Active in preview" : "Draft"}</p></div>
-        {product.active && product.variants.some((variant) => variant.active) &&
-          <Link className="text-link" href={productPath({ slug: product.slug })}>View product in preview</Link>}
+        <div className="admin-photo-controls">
+          <a className="text-link" href="#product-photos">Manage photos</a>
+          {product.active && product.variants.some((variant) => variant.active) &&
+            <Link className="text-link" href={productPath({ slug: product.slug })}>View product in preview</Link>}
+        </div>
       </div>
       {saved === "product" && <p className="admin-saved" role="status">Product saved.</p>}
       {saved === "variant" && <p className="admin-saved" role="status">Variant and stock saved.</p>}
       <div className="admin-product-layout">
         <section aria-labelledby="product-details-title">
           <h2 id="product-details-title">Product details</h2>
-          <ProductForm product={product} images={images} />
+          <ProductForm product={product} images={images} managedPhotos={product.photos.length > 0} />
         </section>
         <section aria-labelledby="variants-title">
           <div className="admin-section-heading">
@@ -58,6 +63,7 @@ export default async function EditProduct({ params, searchParams }: Props) {
           ) : <p className="admin-empty">Add a variant to configure its prices and stock.</p>}
         </section>
       </div>
+      <ProductPhotos product={product} photos={product.photos} saved={saved === "photos"} />
     </>
   );
 }

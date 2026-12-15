@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
 import type { Product, Variant } from "./catalog";
+import { photoSource, productPhotoList } from "./product-photos";
 import { getDb } from "./db";
 
 export const getCatalogue = cache(async (): Promise<Product[]> => {
@@ -10,6 +11,7 @@ export const getCatalogue = cache(async (): Promise<Product[]> => {
     where: { active: true, variants: { some: { active: true } } },
     orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
     include: {
+      photos: productPhotoList,
       variants: {
         where: { active: true },
         orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
@@ -27,14 +29,16 @@ export const getCatalogue = cache(async (): Promise<Product[]> => {
       availableSizes: variant.inventory.map(({ size }) => size).filter((size) => row.sizeLabel ? row.sizeOptions.includes(size) : size === ""),
     }));
     if (!first) return [];
+    const photos = row.photos.map((photo) => ({ image: photoSource(photo), alt: photo.alt }));
     return [{
       id: row.id,
       slug: row.slug,
       name: row.name,
       category: row.category,
       group: row.group,
-      image: row.image,
-      alt: row.alt,
+      image: photos[0]?.image ?? row.image,
+      alt: photos[0]?.alt ?? row.alt,
+      photos,
       description: row.description,
       bespokeConcept: row.bespokeConcept,
       sizes: row.sizeLabel ? { label: row.sizeLabel, note: row.sizeNote ?? "", values: row.sizeOptions } : undefined,

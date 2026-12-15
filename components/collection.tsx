@@ -3,7 +3,7 @@
 import type { KeyboardEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { categories, categoryTiles, collectionPath, productsFor } from "@/lib/catalog";
+import { categories, categoryTiles, collectionPath, productsFor, isUploadedPhoto } from "@/lib/catalog";
 import { ProductCard } from "./product-card";
 import { usePreview } from "./preview-provider";
 
@@ -57,7 +57,7 @@ export function BrowseCategories() {
           if (!item) return null;
           return (
             <Link href={collectionPath(category)} key={category} className="category-tile">
-              <span className="category-photo"><Image src={item.image} alt="" fill sizes="(max-width: 650px) 45vw, 20vw" /></span>
+              <span className="category-photo"><Image src={item.image} unoptimized={isUploadedPhoto(item.image)} alt="" fill sizes="(max-width: 650px) 45vw, 20vw" /></span>
               <span>{title}</span>
             </Link>
           );

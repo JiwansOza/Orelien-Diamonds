@@ -1,34 +1,24 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { productAuditFields, recordAdminActivity, variantAuditFields } from "@/lib/admin-activity";
 import { requireAdmin } from "@/lib/admin-auth";
-import { catalogueError, CatalogueInputError, checkRevision, lockProduct, parseProduct, parseSlug, parseStock, parseVariant, sizesFor } from "@/lib/admin-catalogue";
+import { catalogueError, CatalogueInputError, checkRevision, lockProduct, parseProduct, parseProductImage, parseSlug, parseStock, parseVariant, refreshCatalogue, sizesFor } from "@/lib/admin-catalogue";
 import { getDb } from "@/lib/db";
 import type { AdminFormState } from "@/components/admin/form";
-
-function refreshCatalogue(slug: string) {
-  revalidatePath("/");
-  revalidatePath("/collections");
-  revalidatePath("/collections/[category]", "page");
-  revalidatePath(`/products/${slug}`);
-  revalidatePath("/bag");
-  revalidatePath("/admin");
-  revalidatePath("/admin/activity");
-}
 
 export async function saveProduct(id: string | null, _state: AdminFormState, form: FormData): Promise<AdminFormState> {
   const { adminId: administratorId } = await requireAdmin();
   const db = getDb();
   let saved;
   try {
-    const data = await parseProduct(form);
+    const data = parseProduct(form);
     if (!id) {
       const slug = parseSlug(form);
+      const image = await parseProductImage(form);
       saved = await db.$transaction(async (tx) => {
-        const product = await tx.product.create({ data: { id: randomUUID(), slug, ...data } });
+        const product = await tx.product.create({ data: { id: randomUUID(), slug, ...data, ...image } });
         await recordAdminActivity(tx, { administratorId, kind: "PRODUCT_CREATED", entityId: product.id, label: product.name },
           {}, productAuditFields(product));
         return product;
@@ -37,7 +27,9 @@ export async function saveProduct(id: string | null, _state: AdminFormState, for
       saved = await db.$transaction(async (tx) => {
         const current = await lockProduct(tx, id);
         checkRevision(form, "revision", current.updatedAt);
-        const product = await tx.product.update({ where: { id }, data });
+        const managed = await tx.productPhoto.count({ where: { productId: id } });
+        const image = managed ? {} : await parseProductImage(form);
+        const product = await tx.product.update({ where: { id }, data: { ...data, ...image } });
         const variants = await tx.productVariant.findMany({ where: { productId: id }, select: { id: true } });
         const rows = variants.flatMap(({ id: variantId }) => sizesFor(product).map((size) => ({ variantId, size, quantity: 0 })));
         if (rows.length) await tx.variantInventory.createMany({ data: rows, skipDuplicates: true });

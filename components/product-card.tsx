@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Heart } from "lucide-react";
-import { formatPrice, productPath, type Product, type Variant } from "@/lib/catalog";
+import { formatPrice, productPath, type Product, type Variant, isUploadedPhoto } from "@/lib/catalog";
 import { ComparisonChoice } from "./product-comparison";
 import { usePreview } from "./preview-provider";
 
@@ -29,7 +29,7 @@ export function ProductCard({
   return (
     <article className="product-card" id={product.id}>
       <div className="product-photo">
-        <Image src={product.image} alt={product.alt} fill sizes={sizes} />
+        <Image src={product.image} unoptimized={isUploadedPhoto(product.image)} alt={product.alt} fill sizes={sizes} />
         <WishlistButton product={product} compact />
       </div>
       <div className="product-caption">

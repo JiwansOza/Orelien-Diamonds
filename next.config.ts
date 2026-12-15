@@ -4,7 +4,7 @@ const previewHost = process.env.ORELIEN_PREVIEW_HOST;
 
 const config: NextConfig = {
   allowedDevOrigins: previewHost ? ["127.0.0.1", previewHost] : ["127.0.0.1"],
-  experimental: { serverActions: { allowedOrigins: previewHost ? [previewHost] : [] } },
+  experimental: { serverActions: { allowedOrigins: previewHost ? [previewHost] : [], bodySizeLimit: "9mb" } },
   async headers() {
     return [{
       source: "/admin/:path*",

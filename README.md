@@ -80,6 +80,12 @@ The admin inbox at /admin/enquiries shows saved briefs and lets the owner filter
 
 Run enquiry submission and status-write tests against the same isolated verification database used for admin tests.
 
+## Product photos
+
+Open a saved product in the admin dashboard and select **Manage photos**. Enter a description with each JPG, PNG or WebP upload. A product can have up to eight photos, with a limit of 8 MB per upload. Use **Replace photo** to keep a photo’s position, or use **Move up** and **Move down** to change the gallery order. The first photo is the storefront cover. The original library image stays in the gallery when the first photo is added.
+
+Uploads are converted to WebP and stored in PostgreSQL with the gallery order. Draft product photos can be viewed through the admin dashboard. Photo changes are recorded in Activity.
+
 ## Admin activity history
 
 The Activity tab at /admin/activity shows which administrator changed a product, variant, stock quantity or enquiry status. Open an entry to compare the previous and saved values or filter the list by activity type.

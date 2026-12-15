@@ -33,8 +33,21 @@ model Product {
   displayOrder   Int              @default(0)
   updatedAt      DateTime         @default(now()) @updatedAt
   variants       ProductVariant[]
+  photos         ProductPhoto[]
 
   @@index([active, displayOrder])
+}
+
+model ProductPhoto {
+  id          String  @id @db.Uuid
+  productId   String
+  product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  position    Int
+  alt         String
+  libraryPath String?
+  content     Bytes?
+
+  @@index([productId, position])
 }
 
 model ProductVariant {
@@ -130,6 +143,7 @@ model Enquiry {
 enum AdminAuditKind {
   PRODUCT_CREATED
   PRODUCT_UPDATED
+  PRODUCT_PHOTOS_UPDATED
   VARIANT_CREATED
   VARIANT_UPDATED
   STOCK_UPDATED

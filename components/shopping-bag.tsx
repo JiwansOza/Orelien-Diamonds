@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus } from "lucide-react";
 import { useState } from "react";
-import { formatAmount, formatPrice, productPath } from "@/lib/catalog";
+import { formatAmount, formatPrice, productPath, isUploadedPhoto } from "@/lib/catalog";
 import { bagCount, bagLineKey, resolveSelection } from "@/lib/storefront";
 import { usePreview } from "./preview-provider";
 
@@ -50,7 +50,7 @@ export function ShoppingBagPage() {
                 return (
                   <li className="bag-item" key={key}>
                     <Link href={productPath(product)} className="bag-item-image" aria-label={product.name}>
-                      <Image src={product.image} alt={product.alt} fill sizes="(max-width: 530px) 100px, 160px" />
+                      <Image src={product.image} unoptimized={isUploadedPhoto(product.image)} alt={product.alt} fill sizes="(max-width: 530px) 100px, 160px" />
                     </Link>
                     <div className="bag-item-details">
                       <h2><Link href={productPath(product)}>{product.name}</Link></h2>

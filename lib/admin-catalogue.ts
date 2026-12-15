@@ -1,4 +1,5 @@
 import "server-only";
+import { revalidatePath } from "next/cache";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { categories, type Product } from "./catalog";
@@ -40,12 +41,15 @@ function hundredths(value: string, label: string) {
   return amount;
 }
 
-export async function parseProduct(form: FormData) {
-  const category = text(form, "category", "Category", 40);
-  if (!catalogueCategories.some(({ id }) => id === category)) throw new CatalogueInputError("Choose a category.");
+export async function parseProductImage(form: FormData) {
   const image = text(form, "image", "Product image", 300);
   if (!(await catalogueImages()).includes(image)) throw new CatalogueInputError("Choose an image from the catalogue library.");
+  return { image, alt: text(form, "alt", "Image description", 220) };
+}
 
+export function parseProduct(form: FormData) {
+  const category = text(form, "category", "Category", 40);
+  if (!catalogueCategories.some(({ id }) => id === category)) throw new CatalogueInputError("Choose a category.");
   const sizeOptions = [...new Set(text(form, "sizeOptions", "Size options", 1000, false)
     .split(/[\n,]+/).map((size) => size.trim()).filter(Boolean))];
   if (sizeOptions.some((size) => size.length > 40)) throw new CatalogueInputError("Each size must be 40 characters or fewer.");
@@ -57,8 +61,6 @@ export async function parseProduct(form: FormData) {
     category: category as ProductCategory,
     group: text(form, "group", "Jewellery type", 70),
     description: text(form, "description", "Description", 2000),
-    image,
-    alt: text(form, "alt", "Image description", 220),
     sizeLabel: sizeLabel || null,
     sizeNote: text(form, "sizeNote", "Sizing note", 300, false) || null,
     sizeOptions,
@@ -115,4 +117,14 @@ export function catalogueError(error: unknown, conflict: string) {
   if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return { error: conflict };
   console.error("Admin catalogue write failed.", error instanceof Error ? error.name : typeof error);
   return { error: "Changes could not be saved. Try again." };
+}
+
+export function refreshCatalogue(slug: string) {
+  revalidatePath("/");
+  revalidatePath("/collections");
+  revalidatePath("/collections/[category]", "page");
+  revalidatePath(`/products/${slug}`);
+  revalidatePath("/bag");
+  revalidatePath("/admin");
+  revalidatePath("/admin/activity");
 }

@@ -3,7 +3,7 @@ import { catalogueCategories } from "@/lib/admin-catalogue";
 import { saveProduct } from "@/app/admin/catalogue-actions";
 import type { Product } from "@/generated/prisma/client";
 
-export function ProductForm({ product, images }: { product?: Product; images: string[] }) {
+export function ProductForm({ product, images, managedPhotos }: { product?: Product; images: string[]; managedPhotos?: boolean }) {
   return (
     <AdminForm action={saveProduct.bind(null, product?.id ?? null)} submit={product ? "Save product" : "Create product"} className="admin-card admin-edit-form">
       {product && <input type="hidden" name="revision" value={product.updatedAt.toISOString()} />}
@@ -17,11 +17,13 @@ export function ProductForm({ product, images }: { product?: Product; images: st
         <label>Jewellery type<input name="group" required maxLength={70} defaultValue={product?.group} placeholder="Engagement ring" /></label>
         <label>Display order<input name="displayOrder" type="number" min={0} step={1} required defaultValue={product?.displayOrder ?? 0} /></label>
         <label className="admin-wide">Description<textarea name="description" required maxLength={2000} rows={3} defaultValue={product?.description} /></label>
-        <label>Product image<select name="image" required defaultValue={product?.image ?? ""}>
-          <option value="" disabled>Choose a library image</option>
-          {images.map((image) => <option key={image} value={image}>{image.replace("/images/", "")}</option>)}
-        </select></label>
-        <label>Image description<input name="alt" required maxLength={220} defaultValue={product?.alt} /></label>
+        {!managedPhotos && <>
+          <label>Product image<select name="image" required defaultValue={product?.image ?? ""}>
+            <option value="" disabled>Choose a library image</option>
+            {images.map((image) => <option key={image} value={image}>{image.replace("/images/", "")}</option>)}
+          </select></label>
+          <label>Image description<input name="alt" required maxLength={220} defaultValue={product?.alt} /></label>
+        </>}
       </div>
       <fieldset>
         <legend>Sizing</legend>

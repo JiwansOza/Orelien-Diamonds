@@ -5,6 +5,7 @@ import { categories } from "./catalog";
 export const activityLabels: Record<AdminAuditKind, string> = {
   PRODUCT_CREATED: "Product added",
   PRODUCT_UPDATED: "Product edited",
+  PRODUCT_PHOTOS_UPDATED: "Product photos updated",
   VARIANT_CREATED: "Variant added",
   VARIANT_UPDATED: "Variant edited",
   STOCK_UPDATED: "Stock updated",

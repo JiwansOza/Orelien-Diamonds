@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { X } from "lucide-react";
-import { formatPrice, productPath, type Product, type Variant } from "@/lib/catalog";
+import { formatPrice, productPath, type Product, type Variant, isUploadedPhoto } from "@/lib/catalog";
 import { comparisonSize, resolveSelection, selectProduct } from "@/lib/storefront";
 import { usePreview } from "./preview-provider";
 
@@ -69,7 +69,7 @@ export function ComparisonDrawer() {
               {resolved.map(({ product, selection }) => (
                 <th scope="col" key={product.id}>
                   <Link href={productPath(product)} onClick={() => dialog.current?.close()}>
-                    <Image src={product.image} alt="" width={192} height={192} sizes="(max-width: 530px) 32vw, 192px" />
+                    <Image src={product.image} unoptimized={isUploadedPhoto(product.image)} alt="" width={192} height={192} sizes="(max-width: 530px) 32vw, 192px" />
                     {product.name}
                   </Link>
                   <button className="comparison-remove" type="button" aria-label={`Remove ${product.name} from comparison`} onClick={async () => {

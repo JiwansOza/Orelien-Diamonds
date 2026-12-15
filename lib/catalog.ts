@@ -24,6 +24,12 @@ export type Variant = {
 
 type SizeOptions = { label: string; values: readonly string[]; note: string };
 
+export type ProductPhotoView = { image: string; alt: string };
+
+export function isUploadedPhoto(image: string) {
+  return image.startsWith("/media/products/");
+}
+
 export type Product = {
   id: string;
   slug: string;
@@ -32,6 +38,7 @@ export type Product = {
   group: string;
   image: string;
   alt: string;
+  photos?: ProductPhotoView[];
   description: string;
   bespokeConcept?: boolean;
   variants: [Variant, ...Variant[]];

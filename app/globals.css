@@ -263,7 +263,7 @@ a:hover { text-underline-offset: 4px; }
 .detail-photo img, .view-thumbnails img { object-fit: cover; }
 .photo-view-detail img { transform: scale(1.75); transform-origin: 50% 47%; }
 .gallery-zoom { position: absolute; top: 10px; right: 10px; background: var(--ivory); color: var(--walnut); border: 1px solid var(--line); }
-.view-thumbnails { display: flex; gap: 10px; margin-block: 12px 8px; }
+.view-thumbnails { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 12px 8px; }
 .view-thumbnails button { position: relative; width: 76px; height: 68px; overflow: hidden; border: 1px solid var(--line); }
 .view-thumbnails button[aria-pressed="true"] { outline: 1px solid var(--walnut); outline-offset: 2px; }
 .detail-gallery figcaption, .configuration-note { color: var(--ink-soft); font-size: .8rem; }

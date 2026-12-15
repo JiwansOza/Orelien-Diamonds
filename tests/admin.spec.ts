@@ -150,5 +150,68 @@ test("owner can set up admin access, add and edit products and variants, and upd
   const entry = page.getByRole("listitem").filter({ hasText: "Aster Edited Bracelet" }).first();
   await entry.getByText("View 2 changes", { exact: true }).click();
   await expect(entry.getByText("Stock · Bracelet length 17 cm", { exact: true })).toBeVisible();
+  const editor = `/admin/products/${product.id}`;
+  await page.goto(editor);
+  const gallery = page.getByRole("region", { name: "Product photos" });
+  const cards = gallery.getByRole("listitem");
+  const uploadForm = gallery.locator("form").filter({ has: page.getByRole("button", { name: "Upload photo" }) });
+  await expect(cards).toHaveCount(1);
+  await uploadForm.getByLabel("Photo file").setInputFiles({
+    name: "fake.png", mimeType: "image/png", buffer: Buffer.from("<svg></svg>"),
+  });
+  await uploadForm.getByLabel("Photo description").fill("Bracelet side view");
+  await uploadForm.getByRole("button", { name: "Upload photo" }).click();
+  await expect(uploadForm.getByRole("alert")).toContainText("Choose a readable");
+  expect(await db.productPhoto.count({ where: { productId: product.id } })).toBe(0);
+
+  await uploadForm.getByLabel("Photo file").setInputFiles("public/images/bracelet.webp");
+  await uploadForm.getByRole("button", { name: "Upload photo" }).click();
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toContainText("Diamond bracelet on a pale stone");
+  const originalUpload = await db.productPhoto.findFirstOrThrow({ where: { productId: product.id, position: 1 } });
+
+  const outdatedGallery = await context.newPage();
+  await outdatedGallery.goto(editor);
+  await cards.last().getByRole("button", { name: "Move up" }).click();
+  await expect(cards.first()).toContainText("Bracelet side view");
+  await outdatedGallery.getByRole("region", { name: "Product photos" }).getByRole("button", { name: "Move up" }).click();
+  await expect(outdatedGallery.getByRole("region", { name: "Product photos" }).getByRole("alert")).toContainText("This record changed");
+  await outdatedGallery.close();
+
+  const cover = cards.first();
+  await cover.getByText("Replace photo", { exact: true }).click();
+  await cover.getByLabel("Photo file").setInputFiles("public/images/solitaire.webp");
+  await cover.getByLabel("Photo description").fill("New cover photograph");
+  await cover.getByRole("button", { name: "Save replacement" }).click();
+  await expect(cover.getByRole("img", { name: "New cover photograph" })).toBeVisible();
+  const newCover = await db.productPhoto.findFirstOrThrow({ where: { productId: product.id, position: 0 } });
+  expect(newCover.id).not.toBe(originalUpload.id);
+  const photoPath = `/media/products/${newCover.id}`;
+  const photoResponse = await request.get(photoPath);
+  expect(photoResponse.status()).toBe(200);
+  expect(photoResponse.headers()["content-type"]).toBe("image/webp");
+  expect((await request.get(`/media/products/${originalUpload.id}`)).status()).toBe(404);
+  expect((await request.get(`/admin/media/${newCover.id}`)).status()).toBe(404);
+  expect((await context.request.get(`/admin/media/${newCover.id}`)).status()).toBe(200);
+
+  await page.getByRole("link", { name: "View product in preview" }).click();
+  const productPhoto = page.locator(".detail-photo img");
+  await expect(productPhoto).toHaveAttribute("src", photoPath);
+  await expect.poll(() => productPhoto.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: /Photo 2:/ }).click();
+  await expect(productPhoto).toHaveAttribute("alt", "Diamond bracelet on a pale stone");
+  await page.getByRole("button", { name: "Enlarge product photo" }).click();
+  await expect(page.getByRole("dialog").getByRole("img")).toHaveAttribute("alt", "Diamond bracelet on a pale stone");
+  await page.goto("/collections/bracelets");
+  await expect(page.getByRole("region", { name: "Collections" }).getByRole("img", { name: "New cover photograph", exact: true })).toHaveAttribute("src", photoPath);
+
+  await page.goto(editor);
+  await page.getByLabel("Active in preview", { exact: true }).uncheck();
+  await page.getByRole("button", { name: "Save product" }).click();
+  await expect(page.getByRole("status")).toHaveText("Product saved.");
+  expect((await request.get(photoPath)).status()).toBe(404);
+  expect((await context.request.get(`/admin/media/${newCover.id}`)).status()).toBe(200);
+  expect(await db.adminAuditEvent.count({ where: { entityId: product.id, kind: "PRODUCT_PHOTOS_UPDATED" } })).toBe(3);
+
   await db.$disconnect();
 });
