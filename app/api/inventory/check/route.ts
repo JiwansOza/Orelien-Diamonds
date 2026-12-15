@@ -1,5 +1,7 @@
-import { getDb } from "@/lib/db";
-import { readSelection, variantSignature } from "@/lib/storefront";
+import { getDb, hasDatabase } from "@/lib/db";
+import { getCatalogue } from "@/lib/catalogue-server";
+import { demoStock } from "@/prisma/demo-catalogue";
+import { readSelection, resolveSelection, variantSignature } from "@/lib/storefront";
 
 export async function POST(request: Request) {
   const input: unknown = await request.json().catch(() => null);
@@ -7,11 +9,18 @@ export async function POST(request: Request) {
   const { size, quantity } = input as Record<string, unknown>;
   const selection = readSelection(input);
   const signature = selection && variantSignature(selection);
-  if (!signature || typeof size !== "string" || typeof quantity !== "number" || !Number.isSafeInteger(quantity) || quantity < 1) {
+  if (!selection || !signature || typeof size !== "string" || typeof quantity !== "number" || !Number.isSafeInteger(quantity) || quantity < 1) {
     return Response.json({ error: "Invalid inventory request." }, { status: 400 });
   }
 
   try {
+    if (!hasDatabase()) {
+      const item = resolveSelection(selection, await getCatalogue());
+      const available = Boolean(item && item.variant.availableSizes.includes(size)
+        && demoStock(item.product.id, item.variant.shape, size) >= quantity);
+      return Response.json({ available }, { headers: { "Cache-Control": "no-store" } });
+    }
+
     const variant = await getDb().productVariant.findUnique({
       where: {
         productId_metal_shape_caratPoints: signature,

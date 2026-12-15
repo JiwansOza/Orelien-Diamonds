@@ -3,10 +3,11 @@
 import { redirect } from "next/navigation";
 import { claimLoginAttempt, endAdminSession, requireAdmin, startAdminSession } from "@/lib/admin-auth";
 import { adminId, hashPassword, tokenHash, tokenPattern, verifyPassword } from "@/lib/admin-secrets";
-import { getDb } from "@/lib/db";
+import { getDb, hasDatabase } from "@/lib/db";
 import type { AdminFormState } from "@/components/admin/form";
 
 export async function loginAdmin(_state: AdminFormState, form: FormData): Promise<AdminFormState> {
+  if (!hasDatabase()) return { error: "Admin access is unavailable during the storefront preview." };
   const password = form.get("password");
   const error = { error: "Sign-in failed. After repeated attempts, wait 15 minutes." };
   if (typeof password !== "string" || !password || password.length > 128) return error;
@@ -18,6 +19,7 @@ export async function loginAdmin(_state: AdminFormState, form: FormData): Promis
 }
 
 export async function setupAdmin(_state: AdminFormState, form: FormData): Promise<AdminFormState> {
+  if (!hasDatabase()) return { error: "Admin access is unavailable during the storefront preview." };
   const token = form.get("token");
   const password = form.get("password");
   const confirmation = form.get("confirmation");

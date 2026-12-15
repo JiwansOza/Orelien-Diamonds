@@ -64,3 +64,7 @@ export const demoProducts: SeedProduct[] = [
     ],
   },
 ];
+
+export function demoStock(productId: string, shape: string, size: string) {
+  return productId === "aurelia" && shape === "Oval" && size === "60" ? 0 : 12;
+}

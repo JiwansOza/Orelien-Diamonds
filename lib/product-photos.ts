@@ -1,6 +1,6 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
-import { getDb } from "./db";
+import { getDb, hasDatabase } from "./db";
 
 export const productPhotoList = {
   select: { id: true, position: true, alt: true, libraryPath: true },
@@ -12,7 +12,7 @@ export function photoSource(photo: { id: string; libraryPath: string | null }, a
 }
 
 export async function serveProductPhoto(id: string, admin = false) {
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) {
+  if (!hasDatabase() || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) {
     return new Response(null, { status: 404 });
   }
 

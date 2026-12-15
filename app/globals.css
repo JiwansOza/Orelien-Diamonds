@@ -391,3 +391,5 @@ a:hover { text-underline-offset: 4px; }
 @media (max-width: 600px) {
   .enquiry-fields { grid-template-columns: 1fr; }
 }
+
+.storefront-preview-note { margin: 0; padding: 8px var(--gutter); background: var(--sand); color: var(--walnut); text-align: center; font-size: .82rem; }

@@ -1,4 +1,5 @@
 import { getCatalogue } from "@/lib/catalogue-server";
+import { hasDatabase } from "@/lib/db";
 import Link from "next/link";
 import { Brand, SiteHeader } from "./site-header";
 import { RegionControl } from "./region-control";
@@ -11,6 +12,7 @@ export async function SiteFrame({ children }: { children: React.ReactNode }) {
     <PreviewProvider products={products}>
       <a href="#main-content" className="skip-link">Skip to content</a>
       <SiteHeader />
+      {!hasDatabase() && <p className="storefront-preview-note">Storefront preview. Products, prices and stock shown are for demonstration.</p>}
       <main id="main-content" tabIndex={-1}>{children}</main>
       <ComparisonDrawer />
       <footer className="site-footer">

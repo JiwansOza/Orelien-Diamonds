@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { getDb } from "../lib/db";
-import { demoProducts } from "./demo-catalogue";
+import { demoProducts, demoStock } from "./demo-catalogue";
 
 async function seedCatalogue() {
   const db = getDb();
@@ -36,7 +36,7 @@ async function seedCatalogue() {
             data: (stored.sizeLabel ? stored.sizeOptions : [""]).map((size) => ({
               variantId: storedVariant.id,
               size,
-              quantity: product.id === "aurelia" && variant.shape === "Oval" && size === "60" ? 0 : 12,
+              quantity: demoStock(product.id, variant.shape, size),
             })),
             skipDuplicates: true,
           });

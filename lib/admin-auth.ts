@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getDb } from "./db";
+import { getDb, hasDatabase } from "./db";
 import { adminId, newToken, tokenHash, tokenPattern } from "./admin-secrets";
 
 const cookieName = "orelien-admin-session";
@@ -13,7 +13,7 @@ const loginLimit = 8;
 
 export const getAdminSession = cache(async () => {
   const token = (await cookies()).get(cookieName)?.value;
-  if (!token || !tokenPattern.test(token)) return null;
+  if (!hasDatabase() || !token || !tokenPattern.test(token)) return null;
   return getDb().adminSession.findFirst({
     where: { tokenHash: tokenHash(token), adminId, expiresAt: { gt: new Date() } },
     select: { adminId: true },

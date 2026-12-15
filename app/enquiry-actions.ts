@@ -1,11 +1,12 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { getDb } from "@/lib/db";
+import { getDb, hasDatabase } from "@/lib/db";
 import { EnquiryInputError, parseEnquiry } from "@/lib/enquiry-input";
 import { isEnquiryKind, type EnquiryKind, type EnquiryFormState } from "@/lib/enquiries";
 
 export async function submitEnquiry(kind: EnquiryKind, _state: EnquiryFormState, form: FormData): Promise<EnquiryFormState> {
+  if (!hasDatabase()) return { error: "Online enquiries are unavailable during the storefront preview." };
   if (!isEnquiryKind(kind)) return { error: "Choose a valid enquiry type." };
 
   try {

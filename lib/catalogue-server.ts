@@ -3,10 +3,22 @@ import { cache } from "react";
 import { connection } from "next/server";
 import type { Product, Variant } from "./catalog";
 import { photoSource, productPhotoList } from "./product-photos";
-import { getDb } from "./db";
+import { getDb, hasDatabase } from "./db";
+import { demoProducts, demoStock } from "@/prisma/demo-catalogue";
 
 export const getCatalogue = cache(async (): Promise<Product[]> => {
   await connection();
+  if (!hasDatabase()) {
+    return demoProducts.map(({ variants, ...product }) => {
+      function withDemoSizes(variant: Omit<Variant, "availableSizes">): Variant {
+        const sizes = product.sizes?.values ?? [""];
+        return { ...variant, availableSizes: sizes.filter((size) => demoStock(product.id, variant.shape, size) > 0) };
+      }
+      const [first, ...rest] = variants;
+      return { ...product, variants: [withDemoSizes(first), ...rest.map(withDemoSizes)] };
+    });
+  }
+
   const rows = await getDb().product.findMany({
     where: { active: true, variants: { some: { active: true } } },
     orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
