@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { formatPrice, type Product, type Variant } from "@/lib/catalog";
+import { formatCarat, formatPrice, type Product, type Variant } from "@/lib/catalog";
 import { selectProduct } from "@/lib/storefront";
 import { ComparisonChoice } from "./product-comparison";
 import { WishlistButton } from "./product-card";
@@ -63,7 +63,7 @@ export function ProductConfiguration({ product }: { product: Product }) {
   return (
     <>
       <p className="detail-price" aria-live="polite">
-        <span>Demo price</span> {formatPrice(selected.price, currency, country)}
+        <span className="price-label">Demo price</span> {formatPrice(selected.price, currency, country)}
       </p>
       <form onSubmit={submitToBag} onChange={() => setBagNotice(null)}>
         <fieldset className="configuration-fields">
@@ -80,7 +80,7 @@ export function ProductConfiguration({ product }: { product: Product }) {
           </ConfigurationField>
           <ConfigurationField label="Total carat weight">
             <select value={selected.carat} onChange={(event) => chooseWeight(event.target.value)}>
-              {weightVariants.map(({ carat }) => <option key={carat} value={carat}>{carat} ct</option>)}
+              {weightVariants.map(({ carat }) => <option key={carat} value={carat}>{formatCarat(carat)}</option>)}
             </select>
           </ConfigurationField>
           {product.sizes && (

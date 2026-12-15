@@ -9,11 +9,12 @@ for (const width of widths) {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/PURE\.\s*ELEGANT\.\s*FOREVER\./);
-    const hero = page.getByAltText(/Four solitaire/);
+    const hero = page.getByAltText(/Round solitaire diamond/);
     await expect(hero).toBeVisible();
     await expect.poll(() => hero.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
     await expect(page.getByRole("heading", { name: "Our Signature Collection" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Choose by Category" })).toBeVisible();
+    await expect(page.locator(".ring-canvas")).not.toHaveAttribute("data-ready", "");
     const assets = page.locator("main img");
     for (const photo of await assets.all()) {
       await photo.scrollIntoViewIfNeeded();
@@ -59,9 +60,9 @@ test("desktop menu, keyboard categories, wishlist, search and currency preferenc
   await region.getByRole("combobox", { name: "Country", exact: true }).selectOption("United States");
   await region.getByRole("combobox", { name: "Currency", exact: true }).selectOption("USD");
   await region.getByRole("button", { name: "Save preferences" }).click();
-  await expect(page.getByText(/Demo price\s*\$735/)).toBeVisible();
+  await expect(page.getByText(/Demo price\s*\$735\.00/)).toBeVisible();
   await page.reload();
-  await expect(page.getByText(/Demo price\s*\$735/)).toBeVisible();
+  await expect(page.getByText(/Demo price\s*\$735\.00/)).toBeVisible();
 });
 
 test("mobile navigation and education, bespoke and care links", async ({ page }) => {
@@ -79,6 +80,11 @@ test("mobile navigation and education, bespoke and care links", async ({ page })
   await page.goto("/");
   await page.getByRole("link", { name: "Explore Bespoke" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bespoke jewellery.");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+  await page.getByRole("main").getByRole("link", { name: "Contact us", exact: true }).click();
+  await expect(page).toHaveURL(/\/bespoke#contact$/);
+  await expect(page.getByRole("heading", { name: "Contact us", exact: true })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "Approve the CAD design" })).toBeVisible();
   await page.getByRole("link", { name: "Policies", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Policies" })).toBeVisible();
 });

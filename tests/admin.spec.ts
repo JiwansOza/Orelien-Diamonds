@@ -100,7 +100,7 @@ test("owner can set up admin access, add and edit products and variants, and upd
   const sizes = page.getByRole("combobox", { name: "Bracelet length", exact: true });
   await expect(sizes.locator('option[value="16 cm"]')).toBeDisabled();
   await expect(sizes.locator('option[value="17 cm"]')).toBeEnabled();
-  await expect(page.getByText(/Demo price\s*₹51,000/)).toBeVisible();
+  await expect(page.getByText(/Demo price\s*₹51,000\.00/)).toBeVisible();
 
   const signedOutTab = await context.newPage();
   await signedOutTab.goto(`/admin/products/${product.id}/variants/${variant.id}`);

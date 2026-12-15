@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatPrice, type Product } from "@/lib/catalog";
+import { formatCarat, formatPrice, type Product } from "@/lib/catalog";
 import { ProductCard } from "./product-card";
 import { usePreview } from "./preview-provider";
 
@@ -41,7 +41,7 @@ export function CatalogueGrid({ items }: { items: Product[] }) {
   const fields = [
     { key: "metal", label: "Metal", options: [["", "Any metal"], ...metals.map((metal) => [metal, metal])] },
     { key: "shape", label: "Diamond shape", options: [["", "Any shape"], ...shapes.map((shape) => [shape, shape])] },
-    { key: "carat", label: "Total carat weight", options: [["", "Any weight"], ...carats.map((carat) => [String(carat), `${carat} ct`])] },
+    { key: "carat", label: "Total carat weight", options: [["", "Any weight"], ...carats.map((carat) => [String(carat), formatCarat(carat)])] },
     { key: "price", label: "Demo price", options: [["", "Any price"], ["under", `Up to ${budgetText}`], ["over", `Above ${budgetText}`]] },
     { key: "sort", label: "Sort by", options: [["featured", "Featured"], ["price-low", "Price: low to high"], ["price-high", "Price: high to low"], ["name", "Name: A to Z"]] },
   ] as const;

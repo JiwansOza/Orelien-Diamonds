@@ -13,6 +13,8 @@ Images in `public/images` were generated for this private design review with Ope
 | craftsmanship.webp | Diamond inspection at a jeweller’s bench | Generated editorial concept |
 | diamond-size-comparison.webp | Different solitaire sizes shown on a hand | Generated editorial concept |
 
+The homepage solitaire is a procedural 3D jewellery concept. Its still image at `public/renders/solitaire-hero-still.webp` was rendered from the same model for reduced-motion and WebGL fallback.
+
 Cormorant Garamond and Inter use the SIL Open Font License. See the notices in `fonts/`. Figma was inspected as a design reference. No Figma export or linked runtime image is used in the site.
 
 Pending owner assets include the official logo, approved product photos and videos, reference image, product records, certifications and approved heritage imagery.

@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { X } from "lucide-react";
-import { formatPrice, productPath, type Product, type Variant, isUploadedPhoto } from "@/lib/catalog";
+import { formatCarat, formatPrice, productPath, type Product, type Variant, isUploadedPhoto } from "@/lib/catalog";
 import { comparisonSize, resolveSelection, selectProduct } from "@/lib/storefront";
 import { usePreview } from "./preview-provider";
 
@@ -47,8 +47,8 @@ export function ComparisonDrawer() {
     { label: "Jewellery type", cells: resolved.map(({ product }) => product.group) },
     { label: "Metal", cells: resolved.map(({ variant }) => variant.metal) },
     { label: "Diamond shape", cells: resolved.map(({ variant }) => variant.shape) },
-    { label: "Total carat weight", cells: resolved.map(({ variant }) => `${variant.carat} ct`) },
-    { label: "Demo price", cells: resolved.map(({ variant }) => formatPrice(variant.price, currency, country)) },
+    { label: "Total carat weight", numeric: true, cells: resolved.map(({ variant }) => formatCarat(variant.carat)) },
+    { label: "Demo price", numeric: true, cells: resolved.map(({ variant }) => formatPrice(variant.price, currency, country)) },
   ];
 
   return (
@@ -82,8 +82,8 @@ export function ComparisonDrawer() {
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ label, cells }) => (
-              <tr key={label}><th scope="row">{label}</th>{cells.map((value, index) => <td key={resolved[index].product.id}>{value}</td>)}</tr>
+            {rows.map(({ label, cells, numeric }) => (
+              <tr key={label}><th scope="row">{label}</th>{cells.map((value, index) => <td key={resolved[index].product.id} className={numeric ? "numeric" : undefined}>{value}</td>)}</tr>
             ))}
           </tbody>
         </table>

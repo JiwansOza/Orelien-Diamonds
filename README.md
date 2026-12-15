@@ -84,6 +84,10 @@ Run enquiry submission and status-write tests against the same isolated verifica
 
 When `DATABASE_URL` is unset, the storefront uses the demo catalogue and stock values. Product browsing, the bag and comparison remain available. Admin access and enquiry submissions require PostgreSQL. To switch back, apply the Prisma migrations to the hosted database, set `DATABASE_URL` on the deployment, and redeploy.
 
+## Approved business contact details
+
+Set the optional `ORELIEN_CONTACT_EMAIL`, `ORELIEN_CONTACT_PHONE`, `ORELIEN_CONTACT_WHATSAPP` and `ORELIEN_CONTACT_ADDRESS` environment variables to publish verified channels on Bespoke and Customer Care. Use international format with a leading plus sign and no spaces for the telephone and WhatsApp numbers. The online enquiry form continues to use PostgreSQL.
+
 ## Product photos
 
 Open a saved product in the admin dashboard and select **Manage photos**. Enter a description with each JPG, PNG or WebP upload. A product can have up to eight photos, with a limit of 8 MB per upload. Use **Replace photo** to keep a photo’s position, or use **Move up** and **Move down** to change the gallery order. The first photo is the storefront cover. The original library image stays in the gallery when the first photo is added.

@@ -1,3 +1,4 @@
+import { formatCarat } from "@/lib/catalog";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { VariantForm } from "@/components/admin/variant-form";
@@ -17,7 +18,7 @@ export default async function EditVariant({ params }: Props) {
   return (
     <div className="admin-narrow">
       <Link className="text-link" href={`/admin/products/${id}`}>Back to {variant.product.name}</Link>
-      <div className="admin-page-heading"><div><h1>Edit variant</h1><p>{variant.metal} · {variant.shape} · {variant.caratPoints / 100} ct</p></div></div>
+      <div className="admin-page-heading"><div><h1>Edit variant</h1><p>{variant.metal} · {variant.shape} · {formatCarat(variant.caratPoints / 100)}</p></div></div>
       <VariantForm product={variant.product} variant={variant} />
     </div>
   );

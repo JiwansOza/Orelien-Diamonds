@@ -39,7 +39,7 @@ export function RegionControl({ iconOnly = false, disabled = false }: { iconOnly
               {countries.map((country) => <option key={country}>{country}</option>)}
             </select>
           </label>
-          <label className="dialog-field">Language<select defaultValue="English"><option>English</option></select></label>
+          <label className="dialog-field">Language<select defaultValue="English"><option value="English">English (UK)</option></select></label>
           <label className="dialog-field">Currency
             <select value={region.currency} onChange={(event) => setDraft({ ...region, currency: event.target.value as Currency })}>
               {currencies.map((currency) => <option key={currency}>{currency}</option>)}

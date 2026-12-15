@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { productAuditFields, recordAdminActivity, variantAuditFields } from "@/lib/admin-activity";
 import { requireAdmin } from "@/lib/admin-auth";
 import { catalogueError, CatalogueInputError, checkRevision, lockProduct, parseProduct, parseProductImage, parseSlug, parseStock, parseVariant, refreshCatalogue, sizesFor } from "@/lib/admin-catalogue";
+import { formatCarat } from "@/lib/catalog";
 import { getDb } from "@/lib/db";
 import type { AdminFormState } from "@/components/admin/form";
 
@@ -68,7 +69,7 @@ export async function saveVariant(productId: string, variantId: string | null, _
         administratorId,
         entityId: variant.id,
         productId,
-        label: `${product.name} · ${variant.metal} · ${variant.shape} · ${variant.caratPoints / 100} ct`,
+        label: `${product.name} · ${variant.metal} · ${variant.shape} · ${formatCarat(variant.caratPoints / 100)}`,
       };
       await recordAdminActivity(tx, { ...target, kind: current ? "VARIANT_UPDATED" : "VARIANT_CREATED" },
         current ? variantAuditFields(current) : {}, variantAuditFields(variant));

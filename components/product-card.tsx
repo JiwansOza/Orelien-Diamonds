@@ -35,7 +35,7 @@ export function ProductCard({
       <div className="product-caption">
         <p className="product-type">{product.group}</p>
         <h3><Link className="product-card-link" href={productPath(product)}>{product.name}</Link></h3>
-        <p>{formatPrice(startingVariant.price, preferences.currency, preferences.country)}</p>
+        <p className="numeric">{formatPrice(startingVariant.price, preferences.currency, preferences.country)}</p>
         {allowComparison && <ComparisonChoice product={product} variant={startingVariant} />}
       </div>
     </article>

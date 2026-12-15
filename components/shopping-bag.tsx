@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus } from "lucide-react";
 import { useState } from "react";
-import { formatAmount, formatPrice, productPath, isUploadedPhoto } from "@/lib/catalog";
+import { formatAmount, formatCarat, formatPrice, productPath, isUploadedPhoto } from "@/lib/catalog";
 import { bagCount, bagLineKey, resolveSelection } from "@/lib/storefront";
 import { usePreview } from "./preview-provider";
 
@@ -45,7 +45,7 @@ export function ShoppingBagPage() {
                 }
                 const { product, variant } = resolved;
                 const inStock = variant.availableSizes.includes(line.size);
-                const detail = [variant.metal, variant.shape, `${variant.carat} ct`, product.sizes && `${product.sizes.label} ${line.size}`].filter(Boolean);
+                const detail = [variant.metal, variant.shape, formatCarat(variant.carat), product.sizes && `${product.sizes.label} ${line.size}`].filter(Boolean);
                 const label = `${product.name}, ${detail.join(", ")}`;
                 return (
                   <li className="bag-item" key={key}>

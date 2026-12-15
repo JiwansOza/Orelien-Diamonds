@@ -1,22 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { BrowseCategories, Collection } from "@/components/collection";
+import { HeroRing } from "@/components/hero-ring";
 import { SiteFrame } from "@/components/site-frame";
 import { media } from "@/lib/media";
 
 export default function Home() {
   return (
     <SiteFrame>
-      <section className="hero page-wrap" aria-labelledby="hero-title">
-        <div className="hero-text">
-          <h1 id="hero-title"><span>PURE.</span><span>ELEGANT.</span><span>FOREVER.</span></h1>
-          <p>Fine lab-grown diamond jewellery for the moments you make your own.</p>
-          <Link className="outline-button" href="/collections">Shop now</Link>
-        </div>
-        <div className="hero-visual">
-          <Image src={media.hero} alt="Four solitaire diamond rings arranged vertically in platinum, rose gold, champagne gold and yellow gold" fill preload
-            sizes="(max-width: 650px) 55vw, (max-width: 1080px) 49vw, 560px" className="hero-photograph" />
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="page-wrap hero-layout">
+          <div className="hero-text">
+            <p className="eyebrow">Lab-grown diamond jewellery</p>
+            <h1 id="hero-title"><span>PURE.</span><span>ELEGANT.</span><span>FOREVER.</span></h1>
+            <p>Fine jewellery for the moments you make your own.</p>
+            <Link className="outline-button hero-shop" href="/collections">Explore the collection <ArrowUpRight size={15} aria-hidden="true" /></Link>
+          </div>
+          <div className="hero-visual">
+            <Image src={media.ringStill} alt="Round solitaire diamond set in a polished gold ring" fill preload
+              sizes="(max-width: 700px) 94vw, 52vw" className="ring-still" />
+            <HeroRing />
+          </div>
+          <p className="hero-scroll"><ArrowDown size={15} aria-hidden="true" /> Scroll to turn the ring</p>
         </div>
       </section>
 
@@ -27,7 +33,7 @@ export default function Home() {
             <h2 id="clarity-title">Clarity in every detail.</h2>
           </div>
           <div>
-            <p>Clarity describes the presence of internal inclusions and surface blemishes. A trained grader assesses their size, position and visibility under 10× magnification.</p>
+            <p>Clarity describes the presence of internal inclusions and surface blemishes. A trained grader assesses their size, position and visibility under <span className="numeric">10×</span> magnification.</p>
             <Link className="text-link" href="/education#clarity">View more <ArrowUpRight aria-hidden="true" size={15} strokeWidth={1.5} /></Link>
           </div>
         </div>

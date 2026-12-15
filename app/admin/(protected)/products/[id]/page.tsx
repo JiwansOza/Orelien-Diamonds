@@ -6,7 +6,7 @@ import { ProductForm } from "@/components/admin/product-form";
 import { requireAdmin } from "@/lib/admin-auth";
 import { catalogueImages, sizesFor } from "@/lib/admin-catalogue";
 import { getDb } from "@/lib/db";
-import { productPath } from "@/lib/catalog";
+import { formatCarat, productPath } from "@/lib/catalog";
 
 type Props = PageProps<"/admin/products/[id]">;
 
@@ -53,7 +53,7 @@ export default async function EditProduct({ params, searchParams }: Props) {
                 return (
                   <li key={variant.id}>
                     <Link href={`/admin/products/${id}/variants/${variant.id}`}>
-                      {variant.metal} · {variant.shape} · {variant.caratPoints / 100} ct
+                      {variant.metal} · {variant.shape} · {formatCarat(variant.caratPoints / 100)}
                     </Link>
                     <span>{variant.active ? "Active" : "Draft"} · {stock} units</span>
                   </li>

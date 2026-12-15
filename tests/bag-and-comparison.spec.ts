@@ -28,17 +28,17 @@ test("bag requires size, keeps distinct configurations and updates the demo subt
   const ring54 = items.filter({ hasText: "Ring size 54" });
   const summary = page.getByRole("complementary", { name: "Bag summary" });
   await expect(items).toHaveCount(2);
-  await expect(ring52.getByText(/18K white gold.*Oval.*1 ct/)).toBeVisible();
-  await expect(summary.getByText("₹2,90,000", { exact: true })).toBeVisible();
+  await expect(ring52.getByText(/18K white gold.*Oval.*1\.00 ct/)).toBeVisible();
+  await expect(summary.getByText("₹2,90,000.00", { exact: true })).toBeVisible();
   await ring52.getByRole("button", { name: /Increase quantity/ }).click();
-  await expect(summary.getByText("₹4,35,000", { exact: true })).toBeVisible();
+  await expect(summary.getByText("₹4,35,000.00", { exact: true })).toBeVisible();
   await ring54.getByRole("button", { name: /Remove/ }).click();
   await page.reload();
   await expect(items).toHaveCount(1);
-  await expect(summary.getByText("₹2,90,000", { exact: true })).toBeVisible();
+  await expect(summary.getByText("₹2,90,000.00", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await ring52.getByRole("button", { name: /Decrease quantity/ }).click();
-  await expect(summary.getByText("₹1,45,000", { exact: true })).toBeVisible();
+  await expect(summary.getByText("₹1,45,000.00", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /checkout|pay|place order/i })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /checkout|pay|place order/i })).toHaveCount(0);
   expect((await request.get("/checkout")).status()).toBe(404);
@@ -61,7 +61,7 @@ test("identical adds merge across tabs and preserve existing preferences", async
   await expect(second.getByRole("link", { name: "Shopping bag (2)", exact: true })).toBeVisible();
   await page.goto("/bag");
   await expect(page.getByRole("list", { name: "Items in your shopping bag" }).getByRole("listitem")).toHaveCount(1);
-  await expect(page.getByText("$1,280", { exact: true })).toBeVisible();
+  await expect(page.getByText("$1,280.00", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Wishlist (1)" })).toBeVisible();
 });
 
@@ -92,7 +92,7 @@ test("comparison is available only for two distinct products and shows selected 
   await expect(dialog.getByRole("columnheader", { name: /Lumière Diamond Studs/ })).toBeVisible();
   await expect(dialog.getByRole("cell", { name: "18K white gold", exact: true })).toBeVisible();
   await expect(dialog.getByRole("cell", { name: "Oval", exact: true })).toBeVisible();
-  await expect(dialog.getByRole("cell", { name: "₹1,45,000", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("cell", { name: "₹1,45,000.00", exact: true })).toBeVisible();
   expect(await dialog.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
   await dialog.getByRole("button", { name: "Remove Lumière Diamond Studs from comparison" }).click();
   await expect(compare).toHaveCount(0);

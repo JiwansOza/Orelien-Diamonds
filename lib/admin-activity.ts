@@ -1,6 +1,6 @@
 import "server-only";
 import type { AdminAuditEvent, AdminAuditKind, Prisma, Product, ProductVariant } from "@/generated/prisma/client";
-import { categories } from "./catalog";
+import { categories, formatCarat } from "./catalog";
 
 export const activityLabels: Record<AdminAuditKind, string> = {
   PRODUCT_CREATED: "Product added",
@@ -48,7 +48,7 @@ export function variantAuditFields(variant: ProductVariant): Fields {
   return {
     Metal: variant.metal,
     "Diamond shape": variant.shape,
-    "Total carat weight": `${variant.caratPoints / 100} ct`,
+    "Total carat weight": formatCarat(variant.caratPoints / 100),
     "INR price": `INR ${(variant.priceInrMinor / 100).toFixed(2)}`,
     "USD price": `USD ${(variant.priceUsdMinor / 100).toFixed(2)}`,
     "GBP price": `GBP ${(variant.priceGbpMinor / 100).toFixed(2)}`,

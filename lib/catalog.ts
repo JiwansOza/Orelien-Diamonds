@@ -68,11 +68,15 @@ export function productsFor(products: Product[], category: Category) {
   return products.filter((product) => category === "custom" ? product.bespokeConcept : product.category === category);
 }
 
+export function formatCarat(carat: number) {
+  return `${carat.toFixed(2)} ct`;
+}
+
 export function formatPrice(price: DemoPrice, currency: Currency, country: Country) {
   return formatAmount(price[currency], currency, country);
 }
 
 export function formatAmount(amount: number, currency: Currency, country: Country) {
   const locales: Record<Country, string> = { India: "en-IN", "United States": "en-US", "United Kingdom": "en-GB" };
-  return new Intl.NumberFormat(locales[country], { style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(amount);
+  return new Intl.NumberFormat(locales[country], { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
 }

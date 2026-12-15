@@ -19,12 +19,20 @@ export default function AboutPage() {
         <section className="about-hero" aria-labelledby="about-title">
           <div className="about-intro editorial-text">
             <h1 id="about-title">About Orelien Diamonds</h1>
-            <p>We design fine lab-grown diamond jewellery for the pieces you reach for often and the moments you want to remember.</p>
+            <p>Orelien is a fine jewellery brand shaped by Vraj Lase’s experience in diamond processing. We design with lab-grown diamonds for the pieces you reach for often and the moments you want to remember.</p>
             <Link className="outline-button" href="/collections">Explore the collections</Link>
           </div>
           <div className="editorial-photo">
             <Image src={media.craft} alt="Jeweller examining a diamond with precision tweezers" fill preload
               sizes="(max-width: 720px) 94vw, 48vw" />
+          </div>
+        </section>
+
+        <section className="about-heritage" aria-labelledby="heritage-heading">
+          <div><p className="eyebrow">Our heritage</p><h2 id="heritage-heading">From Vraj Lase to Orelien</h2></div>
+          <div>
+            <p>Vraj Lase brings approximately <span className="numeric">25 years</span> of diamond-processing experience, from rough to polished, and in-house capacity for growing diamonds by chemical vapour deposition (CVD).</p>
+            <p>Orelien brings that background into fine jewellery. Our focus is on how the diamond, setting and finish work together for the person wearing the piece, whether they discover us locally or abroad.</p>
           </div>
         </section>
 

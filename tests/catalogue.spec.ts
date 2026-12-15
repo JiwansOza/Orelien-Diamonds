@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("collection routes filter and sort matching configurations", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Shop now", exact: true }).click();
+  await page.getByRole("link", { name: "Explore the collection", exact: true }).click();
   await expect(page).toHaveURL(/\/collections$/);
   await expect(page.getByRole("status")).toHaveText("5 pieces");
   await page.getByRole("combobox", { name: "Sort by" }).selectOption("price-low");
@@ -43,11 +43,11 @@ test("product variants, sizing, gallery and wishlist on mobile", async ({ page }
   const weight = page.getByRole("combobox", { name: "Total carat weight", exact: true });
   await expect(shape.getByRole("option", { name: "Oval" })).toHaveCount(0);
   await weight.selectOption("1");
-  await expect(page.getByText(/Demo price\s*₹1,24,000/)).toBeVisible();
+  await expect(page.getByText(/Demo price\s*₹1,24,000\.00/)).toBeVisible();
   await metal.selectOption("18K white gold");
   await shape.selectOption("Oval");
   await expect(weight).toHaveValue("1");
-  await expect(page.getByText(/Demo price\s*₹1,45,000/)).toBeVisible();
+  await expect(page.getByText(/Demo price\s*₹1,45,000\.00/)).toBeVisible();
   const size = page.getByRole("combobox", { name: "Ring size", exact: true });
   await size.selectOption("54");
   await expect(size).toHaveValue("54");
