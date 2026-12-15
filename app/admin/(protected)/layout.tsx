@@ -7,7 +7,7 @@ export default async function ProtectedAdminLayout({ children }: { children: Rea
   return (
     <main className="admin-width admin-workspace">
       <nav className="admin-navigation" aria-label="Admin navigation">
-        <div className="admin-nav-links"><Link href="/admin">Catalogue</Link><Link href="/admin/enquiries">Enquiries</Link></div>
+        <div className="admin-nav-links"><Link href="/admin">Catalogue</Link><Link href="/admin/enquiries">Enquiries</Link><Link href="/admin/activity">Activity</Link></div>
         <form action={logoutAdmin}><button type="submit" className="text-link">Sign out</button></form>
       </nav>
       {children}

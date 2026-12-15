@@ -127,6 +127,12 @@ test("all enquiry types persist, retries are deduplicated and only an admin can 
   await stale.getByRole("button", { name: "Save status", exact: true }).click();
   await expect(stale).toHaveURL(/\/admin\/login$/);
   expect((await db.enquiry.findUniqueOrThrow({ where: { id: bespoke.id } })).status).toBe("IN_REVIEW");
+  const activity = await db.adminAuditEvent.findMany({ where: { entityId: bespoke.id } });
+  expect(activity).toHaveLength(1);
+  expect(activity[0]).toMatchObject({
+    label: bespoke.reference, kind: "ENQUIRY_STATUS_UPDATED", administratorId: adminId,
+    changes: [{ field: "Status", before: "New", after: "In review" }],
+  });
   await stale.close();
   await db.$disconnect();
 });

@@ -79,3 +79,9 @@ The forms at /bespoke, /wholesale and /private-label save validated briefs in Po
 The admin inbox at /admin/enquiries shows saved briefs and lets the owner filter by type or status and move each enquiry through New, In review, Quoted and Closed. Contact details and status writes require admin sign-in. A stale admin tab cannot overwrite a newer status.
 
 Run enquiry submission and status-write tests against the same isolated verification database used for admin tests.
+
+## Admin activity history
+
+The Activity tab at /admin/activity shows which administrator changed a product, variant, stock quantity or enquiry status. Open an entry to compare the previous and saved values or filter the list by activity type.
+
+Activity entries are written in the same PostgreSQL transaction as the changes they describe. The history starts with changes saved after the activity migration. Enquiry entries identify the record by reference and store the status change.

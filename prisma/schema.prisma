@@ -126,3 +126,26 @@ model Enquiry {
   @@index([kind, status, createdAt])
   @@index([createdAt])
 }
+
+enum AdminAuditKind {
+  PRODUCT_CREATED
+  PRODUCT_UPDATED
+  VARIANT_CREATED
+  VARIANT_UPDATED
+  STOCK_UPDATED
+  ENQUIRY_STATUS_UPDATED
+}
+
+model AdminAuditEvent {
+  id              String         @id @default(cuid())
+  administratorId String
+  kind            AdminAuditKind
+  entityId        String
+  productId       String?
+  label           String
+  changes         Json
+  createdAt       DateTime       @default(now())
+
+  @@index([createdAt, id])
+  @@index([kind, createdAt, id])
+}

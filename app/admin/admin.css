@@ -75,3 +75,22 @@
 @media (max-width: 730px) {
   .admin-enquiry-detail-grid { grid-template-columns: 1fr; }
 }
+
+.admin-activity-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.admin-activity-list li { padding-block: 16px; border-bottom: 1px solid var(--line); }
+.admin-activity-heading { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
+.admin-activity-heading h2 { color: var(--walnut); font: 1.6rem/1.2 var(--serif); }
+.admin-activity-heading a { text-decoration: underline; overflow-wrap: anywhere; font-size: .88rem; }
+.admin-activity-heading p { display: flex; flex-direction: column; font-size: .8rem; color: var(--ink-soft); }
+.admin-activity-list summary { width: fit-content; color: var(--walnut); font-size: .83rem; cursor: pointer; margin-top: 7px; }
+.admin-activity-changes { margin: 9px 0 0; padding: 10px 14px; background: var(--sand); }
+.admin-activity-changes > div { display: grid; grid-template-columns: minmax(0, .6fr) repeat(2, minmax(0, 1fr)); gap: 5px 12px; font-size: .83rem; padding-block: 7px; }
+.admin-activity-changes > div + div { border-top: 1px solid var(--line); }
+.admin-activity-changes dt { color: var(--walnut); font-weight: 600; }
+.admin-activity-changes dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .admin-nav-links { gap: 12px; }
+  .admin-activity-changes > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-activity-changes dt { grid-column: 1 / -1; }
+}
+.admin-activity-value-label { display: block; font-size: .74rem; color: var(--ink-soft); }

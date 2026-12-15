@@ -7,7 +7,7 @@ const testDatabase = process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL
 const isolated = Boolean(process.env.ORELIEN_TEST_URL) && /^\/orelien_admin_verify_[a-z0-9]+$/.test(testDatabase);
 
 test("anonymous visitors are redirected away from admin catalogue and edit pages", async ({ page }) => {
-  for (const path of ["/admin", "/admin/products/new", "/admin/products/aurelia", "/admin/products/aurelia/variants/new"]) {
+  for (const path of ["/admin", "/admin/products/new", "/admin/products/aurelia", "/admin/products/aurelia/variants/new", "/admin/activity"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/admin\/login$/);
     await expect(page.getByRole("heading", { name: "Admin sign-in" })).toBeVisible();
@@ -129,5 +129,26 @@ test("owner can set up admin access, add and edit products and variants, and upd
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/admin$/);
   expect((await request.get("/checkout")).status()).toBe(404);
+  const events = await db.adminAuditEvent.findMany({
+    where: { OR: [{ entityId: product.id }, { entityId: variant.id }] },
+  });
+  expect(events.map(({ kind }) => kind).sort()).toEqual([
+    "PRODUCT_CREATED", "PRODUCT_UPDATED", "PRODUCT_UPDATED", "STOCK_UPDATED", "STOCK_UPDATED", "VARIANT_CREATED", "VARIANT_UPDATED",
+  ]);
+  const changedStock = events.filter(({ kind }) => kind === "STOCK_UPDATED").map(({ changes }) => changes);
+  expect(changedStock).toContainEqual([
+    { field: "Stock · Bracelet length 16 cm", before: 5, after: 0 },
+    { field: "Stock · Bracelet length 17 cm", before: 2, after: 7 },
+  ]);
+  expect(events.every(({ administratorId }) => administratorId === adminId)).toBe(true);
+
+  await page.getByRole("link", { name: "Activity", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Activity history", exact: true })).toBeVisible();
+  await page.getByRole("combobox", { name: "Activity type", exact: true }).selectOption("STOCK_UPDATED");
+  await page.getByRole("button", { name: "Apply filter", exact: true }).click();
+  await expect(page).toHaveURL(/kind=STOCK_UPDATED/);
+  const entry = page.getByRole("listitem").filter({ hasText: "Aster Edited Bracelet" }).first();
+  await entry.getByText("View 2 changes", { exact: true }).click();
+  await expect(entry.getByText("Stock · Bracelet length 17 cm", { exact: true })).toBeVisible();
   await db.$disconnect();
 });
