@@ -1,0 +1,11 @@
+node_modules/
+.next/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.env*
+!.env.example
+public/review/*.png
+
+next-env.d.ts
+generated/prisma/

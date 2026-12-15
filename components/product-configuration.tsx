@@ -1,0 +1,120 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { formatPrice, type Product, type Variant } from "@/lib/catalog";
+import { selectProduct } from "@/lib/storefront";
+import { ComparisonChoice } from "./product-comparison";
+import { WishlistButton } from "./product-card";
+import { usePreview } from "./preview-provider";
+
+function ConfigurationField({ label, children }: { label: string; children: ReactNode }) {
+  return <label className="catalogue-field"><span>{label}</span>{children}</label>;
+}
+
+export function ProductConfiguration({ product }: { product: Product }) {
+  const { preferences: { currency, country }, addToBag } = usePreview();
+  const [selected, setSelected] = useState(product.variants[0]);
+  const [size, setSize] = useState("");
+  const [bagNotice, setBagNotice] = useState<"added" | "out-of-stock" | "unavailable" | null>(null);
+  const [checkingStock, setCheckingStock] = useState(false);
+  const available = product.sizes && !size
+    ? selected.availableSizes.length > 0
+    : selected.availableSizes.includes(size);
+  const metals = [...new Set(product.variants.map((variant) => variant.metal))];
+  const metalVariants = product.variants.filter((variant) => variant.metal === selected.metal);
+  const shapes = [...new Set(metalVariants.map((variant) => variant.shape))];
+  const weightVariants = metalVariants.filter((variant) => variant.shape === selected.shape);
+
+  function chooseVariant(next: Variant | undefined) {
+    if (!next) return;
+    setSelected(next);
+    if (size && !next.availableSizes.includes(size)) setSize("");
+  }
+
+  function chooseMetal(metal: string) {
+    const options = product.variants.filter((variant) => variant.metal === metal);
+    const matchingShape = options.filter((variant) => variant.shape === selected.shape);
+    const next = matchingShape.find((variant) => variant.carat === selected.carat) ?? matchingShape[0] ?? options[0];
+    chooseVariant(next);
+  }
+
+  function chooseShape(shape: string) {
+    const options = metalVariants.filter((variant) => variant.shape === shape);
+    const next = options.find((variant) => variant.carat === selected.carat) ?? options[0];
+    chooseVariant(next);
+  }
+
+  function chooseWeight(weight: string) {
+    const next = weightVariants.find((variant) => variant.carat === Number(weight));
+    chooseVariant(next);
+  }
+
+  async function submitToBag(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setCheckingStock(true);
+    try {
+      setBagNotice(await addToBag(selectProduct(product, selected), size));
+    } finally {
+      setCheckingStock(false);
+    }
+  }
+
+  return (
+    <>
+      <p className="detail-price" aria-live="polite">
+        <span>Demo price</span> {formatPrice(selected.price, currency, country)}
+      </p>
+      <form onSubmit={submitToBag} onChange={() => setBagNotice(null)}>
+        <fieldset className="configuration-fields">
+          <legend>Preview your configuration</legend>
+          <ConfigurationField label="Metal">
+            <select value={selected.metal} onChange={(event) => chooseMetal(event.target.value)}>
+              {metals.map((metal) => <option key={metal}>{metal}</option>)}
+            </select>
+          </ConfigurationField>
+          <ConfigurationField label="Diamond shape">
+            <select value={selected.shape} onChange={(event) => chooseShape(event.target.value)}>
+              {shapes.map((shape) => <option key={shape}>{shape}</option>)}
+            </select>
+          </ConfigurationField>
+          <ConfigurationField label="Total carat weight">
+            <select value={selected.carat} onChange={(event) => chooseWeight(event.target.value)}>
+              {weightVariants.map(({ carat }) => <option key={carat} value={carat}>{carat} ct</option>)}
+            </select>
+          </ConfigurationField>
+          {product.sizes && (
+            <>
+              <ConfigurationField label={product.sizes.label}>
+                <select required value={size} onChange={(event) => setSize(event.target.value)} aria-describedby="configuration-size-note">
+                  <option value="">Choose size</option>
+                  {product.sizes.values.map((value) => (
+                    <option key={value} value={value} disabled={!selected.availableSizes.includes(value)}>
+                      {value}{selected.availableSizes.includes(value) ? "" : " (out of stock)"}
+                    </option>
+                  ))}
+                </select>
+              </ConfigurationField>
+              <p className="configuration-note" id="configuration-size-note">{product.sizes.note}</p>
+            </>
+          )}
+        </fieldset>
+        <p className="configuration-note" aria-live="polite">Demo availability: {available ? "In stock" : "Out of stock"}</p>
+        <div className="detail-actions">
+          <button className="outline-button filled-button" type="submit" disabled={!available || checkingStock}>
+            {checkingStock ? "Checking stock…" : "Add to Bag"}
+          </button>
+          <WishlistButton product={product} />
+          {product.bespokeConcept && <Link href="/bespoke" className="text-link">Explore Bespoke</Link>}
+        </div>
+      </form>
+      <div className="bag-notice" role="status">
+        {bagNotice === "added" && <>Added to your bag. <Link href="/bag">View shopping bag</Link></>}
+        {bagNotice === "out-of-stock" && "The requested quantity is unavailable."}
+        {bagNotice === "unavailable" && "Stock could not be checked. Try again."}
+      </div>
+      <ComparisonChoice product={product} variant={selected} />
+      <p className="configuration-note">Product specifications and inventory are for the demo.</p>
+    </>
+  );
+}

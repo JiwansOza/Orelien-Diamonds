@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: orelien
+      POSTGRES_USER: orelien
+      POSTGRES_PASSWORD: ${ORELIEN_DB_PASSWORD:?Set ORELIEN_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - catalogue-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orelien -d orelien"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  catalogue-postgres:

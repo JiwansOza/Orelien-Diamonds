@@ -1,0 +1,133 @@
+import "dotenv/config";
+import { expect, test } from "@playwright/test";
+import { adminId, newToken, tokenHash } from "../lib/admin-secrets";
+import { getDb } from "../lib/db";
+
+const testDatabase = process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).pathname : "";
+const isolated = Boolean(process.env.ORELIEN_TEST_URL) && /^\/orelien_admin_verify_[a-z0-9]+$/.test(testDatabase);
+
+test("anonymous visitors are redirected away from admin catalogue and edit pages", async ({ page }) => {
+  for (const path of ["/admin", "/admin/products/new", "/admin/products/aurelia", "/admin/products/aurelia/variants/new"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/admin\/login$/);
+    await expect(page.getByRole("heading", { name: "Admin sign-in" })).toBeVisible();
+  }
+});
+
+test("owner can set up admin access, add and edit products and variants, and update size stock", async ({ page, context, request }) => {
+  test.skip(!isolated, "The admin setup and writes require an isolated admin verification database.");
+  test.setTimeout(90_000);
+  const db = getDb();
+  const invite = newToken();
+  const password = "Preview-Only-Verification-Password";
+  await db.$transaction([
+    db.adminSession.deleteMany({ where: { adminId } }),
+    db.adminSetup.deleteMany({ where: { id: adminId } }),
+    db.adminAccount.deleteMany({ where: { id: adminId } }),
+    db.product.deleteMany({ where: { slug: "aster-preview-bracelet" } }),
+  ]);
+  await db.adminSetup.create({ data: { id: adminId, tokenHash: tokenHash(invite), expiresAt: new Date(Date.now() + 60_000) } });
+
+  await page.goto(`/admin/setup#${invite}`);
+  await expect(page.getByLabel("Setup code", { exact: true })).not.toHaveValue("");
+  await page.getByLabel("New admin password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Create admin password" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  const sessionCookie = (await context.cookies(page.url())).find(({ name }) => name === "orelien-admin-session");
+  expect(sessionCookie).toMatchObject({ httpOnly: true, sameSite: "Lax", path: "/admin" });
+  expect(await db.adminSetup.count()).toBe(0);
+  const account = await db.adminAccount.findUniqueOrThrow({ where: { id: adminId } });
+  expect(account.passwordHash).not.toContain(password);
+  expect(await db.adminSession.findUnique({ where: { tokenHash: tokenHash(sessionCookie!.value) } })).not.toBeNull();
+
+  await page.getByRole("link", { name: "Add product", exact: true }).click();
+  await page.getByLabel("Product name", { exact: true }).fill("Aster Preview Bracelet");
+  await page.getByLabel("Product slug", { exact: true }).fill("aster-preview-bracelet");
+  await page.getByRole("combobox", { name: "Category", exact: true }).selectOption("bracelets");
+  await page.getByLabel("Jewellery type", { exact: true }).fill("Bracelet");
+  await page.getByLabel("Description", { exact: true }).fill("Catalogue dashboard verification piece.");
+  await page.getByRole("combobox", { name: "Product image", exact: true }).selectOption("/images/bracelet.webp");
+  await page.getByLabel("Image description", { exact: true }).fill("Diamond bracelet on a pale stone");
+  await page.getByLabel("Size label", { exact: true }).fill("Bracelet length");
+  await page.getByLabel("Size options", { exact: true }).fill("16 cm, 17 cm");
+  await page.getByLabel("Active in preview", { exact: true }).check();
+  await page.getByRole("button", { name: "Create product" }).click();
+  await expect(page.getByRole("status")).toHaveText("Product saved.");
+  const product = await db.product.findUniqueOrThrow({ where: { slug: "aster-preview-bracelet" } });
+
+  await page.getByLabel("Product name", { exact: true }).fill("Aster Edited Bracelet");
+  await page.getByRole("button", { name: "Save product" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Aster Edited Bracelet");
+  await page.getByRole("link", { name: "Add variant", exact: true }).click();
+  await page.getByLabel("Metal", { exact: true }).fill("18K yellow gold");
+  await page.getByLabel("Diamond shape", { exact: true }).fill("Round brilliant");
+  await page.getByLabel("Total carat weight", { exact: true }).fill("0.75");
+  await page.getByLabel("INR price", { exact: true }).fill("50000");
+  await page.getByLabel("USD price", { exact: true }).fill("575");
+  await page.getByLabel("GBP price", { exact: true }).fill("450");
+  await page.getByLabel("Bracelet length 16 cm", { exact: true }).fill("5");
+  await page.getByLabel("Bracelet length 17 cm", { exact: true }).fill("2");
+  await page.getByRole("button", { name: "Create variant" }).click();
+  await expect(page.getByRole("status")).toHaveText("Variant and stock saved.");
+  await page.getByRole("link", { name: "18K yellow gold · Round brilliant · 0.75 ct" }).click();
+
+  await expect(page.getByRole("heading", { name: "Edit variant" })).toBeVisible();
+  const staleTab = await context.newPage();
+  await staleTab.goto(page.url());
+  await expect(staleTab.getByRole("heading", { name: "Edit variant" })).toBeVisible();
+  await page.getByLabel("INR price", { exact: true }).fill("51000");
+  await page.getByLabel("Bracelet length 16 cm", { exact: true }).fill("0");
+  await page.getByLabel("Bracelet length 17 cm", { exact: true }).fill("7");
+  await page.getByRole("button", { name: "Save variant and stock" }).click();
+  await expect(page.getByRole("status")).toHaveText("Variant and stock saved.");
+  await staleTab.getByLabel("Bracelet length 17 cm", { exact: true }).fill("99");
+  await staleTab.getByRole("button", { name: "Save variant and stock" }).click();
+  await expect(staleTab.locator("main").getByRole("alert")).toContainText("This record changed");
+  await staleTab.close();
+
+  await page.getByLabel("Size options", { exact: true }).fill("16 cm, 17 cm, 18 cm");
+  await page.getByRole("button", { name: "Save product" }).click();
+  await expect(page.getByText("Product saved.", { exact: true })).toBeVisible();
+  const variant = await db.productVariant.findFirstOrThrow({
+    where: { productId: product.id },
+    include: { inventory: { orderBy: { size: "asc" } } },
+  });
+  expect(variant.priceInrMinor).toBe(5_100_000);
+  expect(variant.inventory.map(({ size, quantity }) => [size, quantity])).toEqual([["16 cm", 0], ["17 cm", 7], ["18 cm", 0]]);
+  await page.getByRole("link", { name: "View product in preview" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Aster Edited Bracelet");
+  const sizes = page.getByRole("combobox", { name: "Bracelet length", exact: true });
+  await expect(sizes.locator('option[value="16 cm"]')).toBeDisabled();
+  await expect(sizes.locator('option[value="17 cm"]')).toBeEnabled();
+  await expect(page.getByText(/Demo price\s*₹51,000/)).toBeVisible();
+
+  const signedOutTab = await context.newPage();
+  await signedOutTab.goto(`/admin/products/${product.id}/variants/${variant.id}`);
+  await expect(signedOutTab.getByRole("heading", { name: "Edit variant" })).toBeVisible();
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  expect(await db.adminSession.count()).toBe(0);
+  await signedOutTab.getByLabel("Bracelet length 17 cm", { exact: true }).fill("88");
+  await signedOutTab.getByRole("button", { name: "Save variant and stock" }).click();
+  await expect(signedOutTab).toHaveURL(/\/admin\/login$/);
+  expect((await db.variantInventory.findUniqueOrThrow({ where: { variantId_size: { variantId: variant.id, size: "17 cm" } } })).quantity).toBe(7);
+  await signedOutTab.close();
+  await page.goto(`/admin/setup#${invite}`);
+  await expect(page.getByLabel("Setup code", { exact: true })).not.toHaveValue("");
+  await page.getByLabel("New admin password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Create admin password" }).click();
+  await expect(page.locator("main").getByRole("alert")).toHaveText("Open a valid, unused admin setup link.");
+
+  await page.goto("/admin/login");
+  await page.getByLabel("Admin password", { exact: true }).fill("Incorrect");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.locator("main").getByRole("alert")).toContainText("Sign-in failed.");
+  await page.getByLabel("Admin password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  expect((await request.get("/checkout")).status()).toBe(404);
+  await db.$disconnect();
+});

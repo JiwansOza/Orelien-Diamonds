@@ -1,0 +1,84 @@
+import { expect, test } from "@playwright/test";
+
+const widths = [1440, 1280, 1024, 768, 390, 375];
+
+for (const width of widths) {
+  test(`renders the homepage without overflow at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width > 800 ? 950 : 844 });
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/PURE\.\s*ELEGANT\.\s*FOREVER\./);
+    const hero = page.getByAltText(/Four solitaire/);
+    await expect(hero).toBeVisible();
+    await expect.poll(() => hero.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect(page.getByRole("heading", { name: "Our Signature Collection" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Choose by Category" })).toBeVisible();
+    const assets = page.locator("main img");
+    for (const photo of await assets.all()) {
+      await photo.scrollIntoViewIfNeeded();
+      await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    }
+    const totalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(totalOverflow).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("desktop menu, keyboard categories, wishlist, search and currency preferences", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 950 });
+  await page.goto("/");
+  const collections = page.getByRole("button", { name: "Collections", exact: true });
+  await expect(collections).toBeEnabled();
+  await collections.hover();
+  await expect(collections).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Earrings", exact: true }).click();
+  await expect(page).toHaveURL(/\/collections\/earrings$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Diamond earrings");
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Collections", exact: true })).toBeEnabled();
+  const earrings = page.getByRole("tab", { name: "Earrings" });
+  await earrings.click();
+  await expect(earrings).toHaveAttribute("aria-selected", "true");
+  await earrings.focus();
+  await earrings.press("Home");
+  await expect(page.getByRole("tab", { name: "All Products" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "Save Aurelia Solitaire to wishlist" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Wishlist (1)" }).click();
+  await expect(page.getByRole("dialog").getByRole("link", { name: /Aurelia Solitaire/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("searchbox").fill("bow");
+  await expect(page.getByRole("dialog").getByRole("link")).toHaveCount(1);
+  await page.getByRole("dialog").getByRole("link", { name: /Bow Pendant/ }).click();
+  await expect(page).toHaveURL(/\/products\/celeste-bow-pendant$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Céleste Bow Pendant");
+  await page.getByRole("banner").getByRole("button", { name: "Country, language and currency" }).click();
+  const region = page.getByRole("dialog", { name: "Country & currency" });
+  await region.getByRole("combobox", { name: "Country", exact: true }).selectOption("United States");
+  await region.getByRole("combobox", { name: "Currency", exact: true }).selectOption("USD");
+  await region.getByRole("button", { name: "Save preferences" }).click();
+  await expect(page.getByText(/Demo price\s*\$735/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/Demo price\s*\$735/)).toBeVisible();
+});
+
+test("mobile navigation and education, bespoke and care links", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("button", { name: "Collections", exact: true }).click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Wedding Bands", exact: true }).click();
+  await expect(page).toHaveURL(/\/collections\/wedding-bands$/);
+  await expect(page.getByRole("heading", { name: "Éternelle Bands" })).toBeVisible();
+  await page.goto("/");
+  await page.getByRole("link", { name: /view more/i }).click();
+  await expect(page).toHaveURL(/\/education#clarity$/);
+  await expect(page.getByRole("heading", { name: "Diamond clarity" })).toBeVisible();
+  await page.goto("/");
+  await page.getByRole("link", { name: "Explore Bespoke" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bespoke jewellery.");
+  await page.getByRole("link", { name: "Policies", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Policies" })).toBeVisible();
+});

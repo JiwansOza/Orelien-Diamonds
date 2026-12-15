@@ -1,0 +1,128 @@
+generator client {
+  provider     = "prisma-client"
+  moduleFormat = "cjs"
+  output       = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProductCategory {
+  earrings
+  engagement
+  bands
+  necklaces
+  bracelets
+}
+
+model Product {
+  id             String           @id
+  slug           String           @unique
+  name           String
+  category       ProductCategory
+  group          String
+  image          String
+  alt            String
+  description    String
+  bespokeConcept Boolean          @default(false)
+  sizeLabel      String?
+  sizeNote       String?
+  sizeOptions    String[]         @default([])
+  active         Boolean          @default(true)
+  displayOrder   Int              @default(0)
+  updatedAt      DateTime         @default(now()) @updatedAt
+  variants       ProductVariant[]
+
+  @@index([active, displayOrder])
+}
+
+model ProductVariant {
+  id            String             @id @default(cuid())
+  productId     String
+  product       Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  metal         String
+  shape         String
+  caratPoints   Int
+  priceInrMinor Int
+  priceUsdMinor Int
+  priceGbpMinor Int
+  active        Boolean            @default(true)
+  displayOrder  Int                @default(0)
+  updatedAt     DateTime           @default(now()) @updatedAt
+  inventory     VariantInventory[]
+
+  @@unique([productId, metal, shape, caratPoints])
+  @@index([productId, active, displayOrder])
+}
+
+model VariantInventory {
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  // An empty size is used for pieces sold without sizing.
+  size      String         @default("")
+  quantity  Int            @default(0)
+
+  @@id([variantId, size])
+}
+
+model AdminAccount {
+  id               String         @id
+  passwordHash     String
+  loginWindowStart DateTime       @default(now())
+  loginAttempts    Int            @default(0)
+  sessions         AdminSession[]
+}
+
+model AdminSession {
+  tokenHash String       @id
+  adminId   String
+  admin     AdminAccount @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model AdminSetup {
+  id        String   @id
+  tokenHash String
+  expiresAt DateTime
+}
+
+enum EnquiryKind {
+  BESPOKE
+  WHOLESALE
+  PRIVATE_LABEL
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_REVIEW
+  QUOTED
+  CLOSED
+}
+
+model Enquiry {
+  id           String        @id @db.Uuid
+  reference    String        @unique
+  kind         EnquiryKind
+  status       EnquiryStatus @default(NEW)
+  name         String
+  email        String
+  company      String?
+  country      String?
+  category     String
+  quantity     Int?
+  metal        String?
+  diamond      String?
+  budget       String?
+  timeline     String?
+  notes        String
+  consultation Boolean       @default(false)
+  referenceUrl String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @default(now()) @updatedAt
+
+  @@index([kind, status, createdAt])
+  @@index([createdAt])
+}

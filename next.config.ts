@@ -1,0 +1,22 @@
+import type { NextConfig } from "next";
+
+const previewHost = process.env.ORELIEN_PREVIEW_HOST;
+
+const config: NextConfig = {
+  allowedDevOrigins: previewHost ? ["127.0.0.1", previewHost] : ["127.0.0.1"],
+  experimental: { serverActions: { allowedOrigins: previewHost ? [previewHost] : [] } },
+  async headers() {
+    return [{
+      source: "/admin/:path*",
+      headers: [
+        { key: "Cache-Control", value: "private, no-store" },
+        { key: "Referrer-Policy", value: "no-referrer" },
+      ],
+    }];
+  },
+  devIndicators: false,
+  poweredByHeader: false,
+  images: { formats: ["image/webp", "image/avif"] },
+};
+
+export default config;
