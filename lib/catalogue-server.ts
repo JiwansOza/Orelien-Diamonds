@@ -6,13 +6,15 @@ import { photoSource, productPhotoList } from "./product-photos";
 import { getDb, hasDatabase } from "./db";
 import { demoProducts, demoStock } from "@/prisma/demo-catalogue";
 
-type DatabaseIssue = "authentication" | "connection" | "schema" | "tls" | "access" | "runtime";
+type DatabaseIssue = "authentication" | "connection" | "schema" | "tls-certificate" | "tls-hostname" | "tls" | "access" | "runtime";
 
 function databaseIssue(error: unknown): DatabaseIssue {
   const failure = error as { code?: string; message?: string; cause?: { code?: string } } | null;
   const code = failure?.code ?? failure?.cause?.code;
   const message = failure?.message ?? "";
   if (code === "P1000" || code === "28P01" || /password authentication failed|tenant or user not found/i.test(message)) return "authentication";
+  if (/hostname.*(?:certificate|altnames)|ERR_TLS_CERT_ALTNAME_INVALID/i.test(message)) return "tls-hostname";
+  if (/self.signed certificate|unable to verify|unable to get.*issuer certificate|certificate has expired/i.test(message)) return "tls-certificate";
   if (code === "P1011" || /certificate|SSL connection/i.test(message)) return "tls";
   if (code === "P2021" || code === "P2022" || code === "42P01" || code === "42703") return "schema";
   if (code === "P1010" || code === "42501" || /permission denied/i.test(message)) return "access";
