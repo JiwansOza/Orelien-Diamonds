@@ -14,10 +14,14 @@ const loginLimit = 8;
 export const getAdminSession = cache(async () => {
   const token = (await cookies()).get(cookieName)?.value;
   if (!hasDatabase() || !token || !tokenPattern.test(token)) return null;
-  return getDb().adminSession.findFirst({
-    where: { tokenHash: tokenHash(token), adminId, expiresAt: { gt: new Date() } },
-    select: { adminId: true },
-  });
+  try {
+    return await getDb().adminSession.findFirst({
+      where: { tokenHash: tokenHash(token), adminId, expiresAt: { gt: new Date() } },
+      select: { adminId: true },
+    });
+  } catch {
+    return null;
+  }
 });
 
 export async function requireAdmin() {

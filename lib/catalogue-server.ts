@@ -6,36 +6,33 @@ import { photoSource, productPhotoList } from "./product-photos";
 import { getDb, hasDatabase } from "./db";
 import { demoProducts, demoStock } from "@/prisma/demo-catalogue";
 
-export const getCollections = cache(async (): Promise<readonly Collection[]> => {
-  await connection();
-  if (!hasDatabase()) return categories;
-  const active = await getDb().catalogueCategory.findMany({
-    where: { active: true },
-    select: { id: true, slug: true, label: true, title: true, description: true },
-    orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+type DatabaseIssue = "authentication" | "connection" | "schema" | "tls" | "access" | "runtime";
+
+function databaseIssue(error: unknown): DatabaseIssue {
+  const failure = error as { code?: string; message?: string; cause?: { code?: string } } | null;
+  const code = failure?.code ?? failure?.cause?.code;
+  const message = failure?.message ?? "";
+  if (code === "P1000" || code === "28P01" || /password authentication failed|tenant or user not found/i.test(message)) return "authentication";
+  if (code === "P1011" || /certificate|SSL connection/i.test(message)) return "tls";
+  if (code === "P2021" || code === "P2022" || code === "42P01" || code === "42703") return "schema";
+  if (code === "P1010" || code === "42501" || /permission denied/i.test(message)) return "access";
+  if (code === "P1001" || code === "P1002" || code === "P1017" || /^E(?:CONN|HOST|NET|TIMED)/.test(code ?? "") || /connection timeout|can't reach database|connection terminated/i.test(message)) return "connection";
+  return "runtime";
+}
+
+function demoCatalogue(): Product[] {
+  return demoProducts.map(({ variants, ...product }) => {
+    function withDemoSizes(variant: Omit<Variant, "availableSizes">): Variant {
+      const sizes = product.sizes?.values ?? [""];
+      return { ...variant, availableSizes: sizes.filter((size) => demoStock(product.id, variant.shape, size) > 0) };
+    }
+    const [first, ...rest] = variants;
+    return { ...product, variants: [withDemoSizes(first), ...rest.map(withDemoSizes)] };
   });
-  return [categories[0], categories[1], ...active];
-});
+}
 
-export const getStorefrontContent = cache(async () => {
-  await connection();
-  return hasDatabase() ? getDb().storefrontContent.findUnique({ where: { id: "storefront" } }) : null;
-});
-
-export const getCatalogue = cache(async (): Promise<Product[]> => {
-  await connection();
-  if (!hasDatabase()) {
-    return demoProducts.map(({ variants, ...product }) => {
-      function withDemoSizes(variant: Omit<Variant, "availableSizes">): Variant {
-        const sizes = product.sizes?.values ?? [""];
-        return { ...variant, availableSizes: sizes.filter((size) => demoStock(product.id, variant.shape, size) > 0) };
-      }
-      const [first, ...rest] = variants;
-      return { ...product, variants: [withDemoSizes(first), ...rest.map(withDemoSizes)] };
-    });
-  }
-
-  const rows = await getDb().product.findMany({
+async function loadProducts(db: ReturnType<typeof getDb>): Promise<Product[]> {
+  const rows = await db.product.findMany({
     where: { active: true, archivedAt: null, categoryRecord: { active: true }, variants: { some: { active: true } } },
     orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
     include: {
@@ -81,4 +78,43 @@ export const getCatalogue = cache(async (): Promise<Product[]> => {
       variants: [first, ...rest],
     }];
   });
+}
+
+function demoSnapshot(issue: DatabaseIssue | "unconfigured") {
+  return { products: demoCatalogue(), collections: categories as readonly Collection[], content: null, database: issue };
+}
+
+export const getStorefrontSnapshot = cache(async () => {
+  await connection();
+  if (!hasDatabase()) return demoSnapshot("unconfigured");
+
+  try {
+    const db = getDb();
+    const [products, active, content] = await Promise.all([
+      loadProducts(db),
+      db.catalogueCategory.findMany({
+        where: { active: true },
+        select: { id: true, slug: true, label: true, title: true, description: true },
+        orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+      }),
+      db.storefrontContent.findUnique({ where: { id: "storefront" } }),
+    ]);
+    return { products, collections: [categories[0], categories[1], ...active] as readonly Collection[], content, database: "connected" as const };
+  } catch (error) {
+    const issue = databaseIssue(error);
+    console.error("Orelien storefront database unavailable.", { issue });
+    return demoSnapshot(issue);
+  }
 });
+
+export async function getCatalogue() {
+  return (await getStorefrontSnapshot()).products;
+}
+
+export async function getCollections() {
+  return (await getStorefrontSnapshot()).collections;
+}
+
+export async function getStorefrontContent() {
+  return (await getStorefrontSnapshot()).content;
+}

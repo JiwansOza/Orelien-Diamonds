@@ -1,5 +1,5 @@
-import { getDb, hasDatabase } from "@/lib/db";
-import { getCatalogue } from "@/lib/catalogue-server";
+import { getDb } from "@/lib/db";
+import { getStorefrontSnapshot } from "@/lib/catalogue-server";
 import { demoStock } from "@/prisma/demo-catalogue";
 import { readSelection, resolveSelection, variantSignature } from "@/lib/storefront";
 
@@ -14,8 +14,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (!hasDatabase()) {
-      const item = resolveSelection(selection, await getCatalogue());
+    const { products, database } = await getStorefrontSnapshot();
+    if (database !== "connected") {
+      const item = resolveSelection(selection, products);
       const available = Boolean(item && item.variant.availableSizes.includes(size)
         && demoStock(item.product.id, item.variant.shape, size) >= quantity);
       return Response.json({ available }, { headers: { "Cache-Control": "no-store" } });

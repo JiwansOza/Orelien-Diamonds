@@ -1,5 +1,4 @@
-import { getCatalogue, getCollections } from "@/lib/catalogue-server";
-import { hasDatabase } from "@/lib/db";
+import { getStorefrontSnapshot } from "@/lib/catalogue-server";
 import { getSocialLinks } from "@/lib/business-contact";
 import { measurementId } from "@/lib/site-release";
 import { StorefrontPreferences } from "./privacy-controls";
@@ -11,12 +10,12 @@ import { PreviewProvider } from "./preview-provider";
 
 export async function SiteFrame({ children }: { children: React.ReactNode }) {
   const socialLinks = getSocialLinks();
-  const [products, collections] = await Promise.all([getCatalogue(), getCollections()]);
+  const { products, collections, database } = await getStorefrontSnapshot();
   return (
     <PreviewProvider products={products} collections={collections}>
       <a href="#main-content" className="skip-link">Skip to content</a>
       <SiteHeader />
-      {!hasDatabase() && <p className="storefront-preview-note">Storefront preview. Products, prices and stock shown are for demonstration.</p>}
+      {database !== "connected" && <p className="storefront-preview-note">Storefront preview. Products, prices and stock shown are for demonstration.</p>}
       <main id="main-content" tabIndex={-1}>{children}</main>
       <ComparisonDrawer />
       <StorefrontPreferences measurement={measurementId()} />
