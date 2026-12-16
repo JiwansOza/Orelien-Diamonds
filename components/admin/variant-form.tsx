@@ -16,6 +16,17 @@ export function VariantForm({ product, variant }: { product: Product; variant?: 
         <label>Display order<input name="displayOrder" type="number" min="0" step="1" required defaultValue={variant?.displayOrder ?? 0} /></label>
       </div>
       <fieldset>
+        <legend>Verified diamond and production details</legend>
+        <div className="admin-fields">
+          <label>Stone count<input name="stoneCount" type="number" min="1" step="1" max="999999" defaultValue={variant?.stoneCount ?? ""} /></label>
+          <label>Measurements<input name="measurements" maxLength={100} defaultValue={variant?.measurements ?? ""} placeholder="Length × width × depth in mm" /></label>
+          <label>Grading details<input name="grade" maxLength={160} defaultValue={variant?.grade ?? ""} /></label>
+          <label>Grading report link<input name="gradingReportUrl" type="url" maxLength={600} defaultValue={variant?.gradingReportUrl ?? ""} /></label>
+          <label className="admin-wide">Estimated lead time<input name="leadTime" maxLength={100} defaultValue={variant?.leadTime ?? ""} /></label>
+        </div>
+        <div className="admin-checks"><label><input type="checkbox" name="madeToOrder" defaultChecked={variant?.madeToOrder ?? false} /> Available made to order by enquiry</label></div>
+      </fieldset>
+      <fieldset>
         <legend>Demo prices</legend>
         <div className="admin-fields admin-prices">
           <label>INR price<input name="priceInr" type="number" min="0" step="0.01" required defaultValue={format(variant?.priceInrMinor)} /></label>

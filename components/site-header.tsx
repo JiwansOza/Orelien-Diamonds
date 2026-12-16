@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ChevronDown, Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
-import { categories, collectionPath, productPath } from "@/lib/catalog";
+import { collectionPath, productPath } from "@/lib/catalog";
 import { bagCount } from "@/lib/storefront";
 import { usePreview } from "./preview-provider";
 import { RegionControl } from "./region-control";
@@ -22,6 +22,10 @@ function IconButton({ label, children, onClick, disabled = false }: { label: str
   return <button type="button" className="icon-control" aria-label={label} onClick={onClick} disabled={disabled}>{children}</button>;
 }
 
+function searchText(value: string) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("en-GB");
+}
+
 const panelTitles: Record<Panel, string> = {
   search: "Find a piece",
   wishlist: "Your wishlist",
@@ -35,7 +39,7 @@ export function SiteHeader() {
   const [query, setQuery] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const collectionToggle = useRef<HTMLButtonElement>(null);
-  const { preferences, products, toggleSaved } = usePreview();
+  const { preferences, products, collections, toggleSaved } = usePreview();
   const quantity = bagCount(preferences.bag);
 
   function openPanel(next: Panel) {
@@ -49,9 +53,14 @@ export function SiteHeader() {
     setMobile(false);
   }
 
-  const productsToShow = products.filter((product) => panel === "wishlist"
-    ? preferences.wishlist.includes(product.id)
-    : (product.name + " " + product.group).toLowerCase().includes(query.trim().toLowerCase()));
+  const searchTerms = searchText(query.trim()).split(/\s+/).filter(Boolean);
+  const productsToShow = products.filter((product) => {
+    if (panel === "wishlist") return preferences.wishlist.includes(product.id);
+    const category = collections.find(({ id }) => id === product.category)?.label ?? "";
+    const details = product.variants.flatMap(({ metal, shape }) => [metal, shape]);
+    const text = searchText([product.name, product.group, category, ...details].join(" "));
+    return searchTerms.every(term => text.includes(term));
+  });
 
   const icon = { size: 19, strokeWidth: 1.4 };
   return (
@@ -81,13 +90,13 @@ export function SiteHeader() {
                 onClick={() => setExpanded(!expanded)}>Collections <ChevronDown size={12} aria-hidden="true" /></button>
               <div className="mega-menu" id="collections-menu" hidden={!expanded}>
                 <p>Explore fine jewellery</p>
-                {categories.map(({ id, label }) => <Link key={id} href={collectionPath(id)} onClick={closeNavigation}>{label}</Link>)}
+                {collections.map(({ id, label }) => <Link key={id} href={collectionPath(id, collections)} onClick={closeNavigation}>{label}</Link>)}
               </div>
             </div>
-            <Link href="/#diamonds" onClick={() => setMobile(false)}>Diamonds</Link>
+            <Link href="/diamonds" onClick={() => setMobile(false)}>Diamonds</Link>
             <Link href="/bespoke" onClick={() => setMobile(false)}>Bespoke</Link>
             <Link href="/about" onClick={() => setMobile(false)}>About Us</Link>
-            <Link href="/#trade" onClick={() => setMobile(false)}>Trade</Link>
+            <Link href="/trade" onClick={() => setMobile(false)}>Trade</Link>
           </nav>
           <Brand />
           <div className="nav-tools" aria-label="Store tools">

@@ -14,6 +14,7 @@ export default function Wholesale() {
       <article className="page-wrap article-layout">
         <h1>Wholesale &amp; Trade</h1>
         <p>Tell us what you’re sourcing, the quantity you need and your target delivery window.</p>
+        <Link href="/contact" className="text-link">Business contacts</Link>
         <EnquirySection kind="WHOLESALE" />
         <Link className="text-link" href="/private-label">Explore private-label manufacturing</Link>
       </article>

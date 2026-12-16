@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { indexingEnabled, siteOrigin } from "@/lib/site-release";
 import "./globals.css";
 
 const cormorant = localFont({
@@ -17,10 +18,14 @@ const inter = localFont({
   display: "swap",
 });
 
+const origin = siteOrigin();
+
 export const metadata: Metadata = {
   title: "Orelien Diamonds | Lab-grown diamond jewellery",
   description: "Explore Orelien Diamonds’ fine jewellery concepts, lab-grown diamond education and bespoke design.",
-  robots: { index: false, follow: false },
+  robots: { index: indexingEnabled(), follow: indexingEnabled() },
+  metadataBase: origin ? new URL(origin) : undefined,
+  verification: process.env.ORELIEN_GOOGLE_SITE_VERIFICATION ? { google: process.env.ORELIEN_GOOGLE_SITE_VERIFICATION } : undefined,
   openGraph: {
     title: "Orelien Diamonds",
     description: "Fine jewellery, diamond education and bespoke design.",

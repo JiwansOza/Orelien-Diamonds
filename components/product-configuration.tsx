@@ -21,6 +21,12 @@ export function ProductConfiguration({ product }: { product: Product }) {
   const available = product.sizes && !size
     ? selected.availableSizes.length > 0
     : selected.availableSizes.includes(size);
+  const specs = [
+    { label: "Stone count", value: selected.stoneCount },
+    { label: "Measurements", value: selected.measurements },
+    { label: "Grading details", value: selected.grade },
+    { label: "Estimated lead time", value: selected.leadTime },
+  ].filter(({ value }) => value);
   const metals = [...new Set(product.variants.map((variant) => variant.metal))];
   const metalVariants = product.variants.filter((variant) => variant.metal === selected.metal);
   const shapes = [...new Set(metalVariants.map((variant) => variant.shape))];
@@ -96,16 +102,18 @@ export function ProductConfiguration({ product }: { product: Product }) {
                 </select>
               </ConfigurationField>
               <p className="configuration-note" id="configuration-size-note">{product.sizes.note}</p>
+              {/ring size/i.test(product.sizes.label) && <Link href="/ring-size-guide" className="text-link">Ring size guide</Link>}
             </>
           )}
         </fieldset>
-        <p className="configuration-note" aria-live="polite">Demo availability: {available ? "In stock" : "Out of stock"}</p>
+        <p className="configuration-note" aria-live="polite">Demo availability: {available ? "In stock" : selected.madeToOrder ? "Made to order by enquiry" : "Out of stock"}</p>
         <div className="detail-actions">
           <button className="outline-button filled-button" type="submit" disabled={!available || checkingStock}>
             {checkingStock ? "Checking stock…" : "Add to Bag"}
           </button>
           <WishlistButton product={product} />
-          {product.bespokeConcept && <Link href="/bespoke" className="text-link">Explore Bespoke</Link>}
+          {selected.madeToOrder ? <Link href="/bespoke#contact" className="text-link">Enquire about made-to-order options</Link>
+            : product.bespokeConcept && <Link href="/bespoke" className="text-link">Explore Bespoke</Link>}
         </div>
       </form>
       <div className="bag-notice" role="status">
@@ -114,6 +122,10 @@ export function ProductConfiguration({ product }: { product: Product }) {
         {bagNotice === "unavailable" && "Stock could not be checked. Try again."}
       </div>
       <ComparisonChoice product={product} variant={selected} />
+      <div className="configuration-specs" aria-live="polite">
+        {specs.length > 0 && <dl>{specs.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd className="numeric">{value}</dd></div>)}</dl>}
+        {selected.gradingReportUrl && <a className="text-link" href={selected.gradingReportUrl} rel="noreferrer">View grading report</a>}
+      </div>
       <p className="configuration-note">Product specifications and inventory are for the demo.</p>
     </>
   );

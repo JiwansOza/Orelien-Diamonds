@@ -22,7 +22,7 @@ export function HeroRing() {
       const currentRun = ++run;
       stop();
       stop = () => {};
-      if (motion.matches) return;
+      if (motion.matches || document.documentElement.dataset.storefrontMotion === "still") return;
 
       const context = element.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
       if (!context) return;
@@ -80,11 +80,13 @@ export function HeroRing() {
     element.addEventListener("webglcontextlost", contextLost);
     element.addEventListener("webglcontextrestored", updateMotion);
     motion.addEventListener("change", updateMotion);
+    window.addEventListener("orelien:motion", updateMotion);
     updateMotion();
     return () => {
       run++;
       stop();
       motion.removeEventListener("change", updateMotion);
+      window.removeEventListener("orelien:motion", updateMotion);
       element.removeEventListener("webglcontextlost", contextLost);
       element.removeEventListener("webglcontextrestored", updateMotion);
     };

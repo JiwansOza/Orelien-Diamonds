@@ -1,12 +1,23 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { BrowseCategories, Collection } from "@/components/collection";
 import { HeroRing } from "@/components/hero-ring";
 import { SiteFrame } from "@/components/site-frame";
+import { getStorefrontContent } from "@/lib/catalogue-server";
 import { media } from "@/lib/media";
 
-export default function Home() {
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await getStorefrontContent();
+  return {
+    ...(content?.homepageTitle ? { title: content.homepageTitle } : {}),
+    ...(content?.homepageDescription ? { description: content.homepageDescription } : {}),
+  };
+}
+
+export default async function Home() {
+  const content = await getStorefrontContent();
   return (
     <SiteFrame>
       <section className="hero" aria-labelledby="hero-title">
@@ -14,7 +25,7 @@ export default function Home() {
           <div className="hero-text">
             <p className="eyebrow">Lab-grown diamond jewellery</p>
             <h1 id="hero-title"><span>PURE.</span><span>ELEGANT.</span><span>FOREVER.</span></h1>
-            <p>Fine jewellery for the moments you make your own.</p>
+            <p>{content?.homepageIntro ?? "Fine jewellery for the moments you make your own."}</p>
             <Link className="outline-button hero-shop" href="/collections">Explore the collection <ArrowUpRight size={15} aria-hidden="true" /></Link>
           </div>
           <div className="hero-visual">
@@ -89,7 +100,7 @@ export default function Home() {
           <h2 id="trade-title">Craftsmanship & trade</h2>
         </div>
         <div className="trade-grid">
-          <article id="craftsmanship"><h3>Craftsmanship</h3><p>Explore the details that shape a piece, from inspection of the stone to the choice of setting and finish.</p><Link className="text-link" href="/education#anatomy">Explore settings <ArrowUpRight size={15} aria-hidden="true" /></Link></article>
+          <article id="craftsmanship"><h3>Craftsmanship</h3><p>Explore the details that shape a piece, from inspection of the stone to the choice of setting and finish.</p><Link className="text-link" href="/craftsmanship">Explore craftsmanship <ArrowUpRight size={15} aria-hidden="true" /></Link></article>
           <article id="wholesale"><h3>Wholesale</h3><p>Trade discussions for lab-grown diamonds and finished fine jewellery.</p><Link className="text-link" href="/wholesale">Trade enquiries <ArrowUpRight size={15} aria-hidden="true" /></Link></article>
           <article id="private-label"><h3>Private label</h3><p>Discuss a jewellery brief, sample development and manufacturing needs.</p><Link className="text-link" href="/private-label">Private-label enquiries <ArrowUpRight size={15} aria-hidden="true" /></Link></article>
         </div>

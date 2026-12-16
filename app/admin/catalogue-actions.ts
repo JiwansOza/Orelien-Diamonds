@@ -1,13 +1,21 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { productAuditFields, recordAdminActivity, variantAuditFields } from "@/lib/admin-activity";
 import { requireAdmin } from "@/lib/admin-auth";
 import { catalogueError, CatalogueInputError, checkRevision, lockProduct, parseProduct, parseProductImage, parseSlug, parseStock, parseVariant, refreshCatalogue, sizesFor } from "@/lib/admin-catalogue";
 import { formatCarat } from "@/lib/catalog";
 import { getDb } from "@/lib/db";
+import type { Prisma } from "@/generated/prisma/client";
 import type { AdminFormState } from "@/components/admin/form";
+
+async function checkCategory(tx: Prisma.TransactionClient, id: string) {
+  if (!await tx.catalogueCategory.findFirst({ where: { id, active: true }, select: { id: true } })) {
+    throw new CatalogueInputError("Choose a visible catalogue category.");
+  }
+}
 
 export async function saveProduct(id: string | null, _state: AdminFormState, form: FormData): Promise<AdminFormState> {
   const { adminId: administratorId } = await requireAdmin();
@@ -19,6 +27,7 @@ export async function saveProduct(id: string | null, _state: AdminFormState, for
       const slug = parseSlug(form);
       const image = await parseProductImage(form);
       saved = await db.$transaction(async (tx) => {
+        await checkCategory(tx, data.category);
         const product = await tx.product.create({ data: { id: randomUUID(), slug, ...data, ...image } });
         await recordAdminActivity(tx, { administratorId, kind: "PRODUCT_CREATED", entityId: product.id, label: product.name },
           {}, productAuditFields(product));
@@ -28,6 +37,8 @@ export async function saveProduct(id: string | null, _state: AdminFormState, for
       saved = await db.$transaction(async (tx) => {
         const current = await lockProduct(tx, id);
         checkRevision(form, "revision", current.updatedAt);
+        if (current.archivedAt) throw new CatalogueInputError("Restore this product before editing.");
+        if (current.category !== data.category || data.active) await checkCategory(tx, data.category);
         const managed = await tx.productPhoto.count({ where: { productId: id } });
         const image = managed ? {} : await parseProductImage(form);
         const product = await tx.product.update({ where: { id }, data: { ...data, ...image } });
@@ -54,6 +65,7 @@ export async function saveVariant(productId: string, variantId: string | null, _
     slug = await getDb().$transaction(async (tx) => {
       const product = await lockProduct(tx, productId);
       checkRevision(form, "productRevision", product.updatedAt);
+      if (product.archivedAt) throw new CatalogueInputError("Restore this product before editing.");
       const stock = parseStock(form, sizesFor(product));
       const current = variantId ? await tx.productVariant.findFirst({
         where: { id: variantId, productId },
@@ -95,4 +107,26 @@ export async function saveVariant(productId: string, variantId: string | null, _
   }
   refreshCatalogue(slug);
   redirect(`/admin/products/${productId}?saved=variant`);
+}
+
+
+export async function setProductArchived(id: string, archive: boolean, _state: AdminFormState, form: FormData): Promise<AdminFormState> {
+  const { adminId: administratorId } = await requireAdmin();
+  let slug: string;
+  try {
+    slug = await getDb().$transaction(async (tx) => {
+      const current = await lockProduct(tx, id);
+      checkRevision(form, "revision", current.updatedAt);
+      if (Boolean(current.archivedAt) === archive) return current.slug;
+      await tx.product.update({ where: { id }, data: { archivedAt: archive ? new Date() : null, active: false } });
+      await recordAdminActivity(tx, { administratorId, kind: "PRODUCT_AVAILABILITY_UPDATED", entityId: id, label: current.name },
+        { Archived: !archive, Active: current.active }, { Archived: archive, Active: false });
+      return current.slug;
+    });
+  } catch (error) {
+    return catalogueError(error, "This product has changed.");
+  }
+  refreshCatalogue(slug);
+  revalidatePath(`/admin/products/${id}`);
+  redirect(`/admin/products/${id}?saved=${archive ? "archived" : "restored"}`);
 }

@@ -50,7 +50,7 @@ test("desktop menu, keyboard categories, wishlist, search and currency preferenc
   await expect(page.getByRole("dialog").getByRole("link", { name: /Aurelia Solitaire/ })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await page.getByRole("searchbox").fill("bow");
+  await page.getByRole("searchbox").fill("celeste bow");
   await expect(page.getByRole("dialog").getByRole("link")).toHaveCount(1);
   await page.getByRole("dialog").getByRole("link", { name: /Bow Pendant/ }).click();
   await expect(page).toHaveURL(/\/products\/celeste-bow-pendant$/);
@@ -121,4 +121,36 @@ test("About Us opens a dedicated page from desktop, mobile and the homepage stor
   await expect(title).toBeInViewport();
   await page.getByRole("link", { name: "Explore the collections" }).click();
   await expect(page).toHaveURL(/\/collections$/);
+});
+
+test("blueprint navigation, sizing, privacy and public error recovery work", async ({ page, request }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [route, name] of [
+    ["/diamonds", "Lab-grown diamonds"], ["/craftsmanship", "Craftsmanship"], ["/trade", "Trade & private label"],
+    ["/contact", "Contact us"], ["/help", "Help"], ["/ring-size-guide", "Ring size guide"],
+    ["/policies", "Policies"], ["/privacy", "Privacy choices"], ["/currency-guide", "Currency guide"],
+  ]) {
+    await page.goto(route);
+    await expect(page.getByRole("heading", { name, exact: true, level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  }
+  await page.getByLabel("Amount").fill("100");
+  await page.getByRole("combobox", { name: "To", exact: true }).selectOption("GBP");
+  await page.getByRole("button", { name: "Convert" }).click();
+  await expect(page.getByRole("status")).toContainText(/GBP\s+100\.00/);
+  await page.goto("/privacy");
+  await page.getByRole("checkbox", { name: "Use a still image for the homepage ring" }).check();
+  await page.getByRole("button", { name: "Clear saved storefront items" }).click();
+  await page.getByRole("button", { name: "Confirm clear" }).click();
+  await expect(page.getByText(/Bag, wishlist, comparison and region preferences cleared/)).toBeVisible();
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-storefront-motion", "still");
+  await page.goto("/products/aurelia-solitaire");
+  await expect(page.getByRole("link", { name: "Ring size guide" })).toHaveAttribute("href", "/ring-size-guide");
+  const structured = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? "{}");
+  expect(structured).toMatchObject({ "@type": "Product", name: "Aurelia Solitaire" });
+  expect(structured).not.toHaveProperty("offers");
+  await page.goto("/unknown-page");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  expect((await request.get("/checkout")).status()).toBe(404);
 });

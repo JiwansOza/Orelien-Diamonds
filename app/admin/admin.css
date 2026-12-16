@@ -107,3 +107,10 @@
 .admin-photo-card summary { cursor: pointer; width: fit-content; }
 .admin-photo-form { display: grid; gap: 12px; margin-top: 12px; max-width: 480px; }
 .admin-photo-form input { min-width: 0; }
+
+.admin-nav-links { flex-wrap: wrap; }
+.admin-category-list { display: grid; gap: 9px; margin-bottom: 24px; }
+.admin-category-list details { border: 1px solid var(--line); padding: 12px; }
+.admin-category-list summary { cursor: pointer; color: var(--walnut); }
+.category-form { display: grid; gap: 14px; margin-top: 12px; }
+.archive-controls { margin-block: 28px; }

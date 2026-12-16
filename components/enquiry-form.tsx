@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { submitEnquiry } from "@/app/enquiry-actions";
 import { enquiryCategories, enquiryKinds, enquiryLimits, type EnquiryKind } from "@/lib/enquiries";
 
@@ -34,6 +35,7 @@ export function EnquiryForm({ kind, submissionId }: { kind: EnquiryKind; submiss
   return (
     <form action={dispatch} onSubmit={handleSubmit} className="enquiry-form">
       <input type="hidden" name="submissionId" value={id} />
+      <div hidden aria-hidden="true"><label>Leave this field blank<input name="companyWebsiteCheck" autoComplete="off" tabIndex={-1} /></label></div>
       <div className="enquiry-fields">
         <label>Your name<input name="name" autoComplete="name" maxLength={enquiryLimits.name} required /></label>
         <label>Email address<input name="email" type="email" autoComplete="email" maxLength={enquiryLimits.email} required /></label>
@@ -66,6 +68,7 @@ export function EnquiryForm({ kind, submissionId }: { kind: EnquiryKind; submiss
           </label>
         )}
       </div>
+      <p className="configuration-note">We use your details to review and respond to your enquiry. <Link href="/privacy" className="text-link">Privacy choices</Link></p>
       {state.error && <p className="enquiry-error" role="alert">{state.error}</p>}
       <button className="outline-button filled-button" type="submit" disabled={pending}>
         {pending ? "Saving enquiry…" : `Submit ${enquiryKinds[kind]} enquiry`}

@@ -468,3 +468,30 @@ input[type="number"],
   .bespoke-hero, .bespoke-contact, .about-heritage, .bespoke-process ol { grid-template-columns: 1fr; }
   .bespoke-contact .business-address { grid-column: auto; }
 }
+
+.guide-page .breadcrumbs { margin-bottom: 24px; }
+.guide-page .guide-intro { max-width: 56ch; color: var(--ink-soft); margin-bottom: 20px; }
+.guide-page details { border-bottom: 1px solid var(--line); padding-block: 10px; }
+.guide-page summary { color: var(--walnut); cursor: pointer; }
+.guide-links { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; list-style: none; padding: 0; margin-block: 14px; }
+.guide-table { width: 100%; margin-top: 16px; text-align: left; border-collapse: collapse; }
+.guide-table caption { text-align: left; margin-bottom: 6px; color: var(--ink-soft); }
+.guide-table th, .guide-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; }
+
+html[data-storefront-motion="still"] { scroll-behavior: auto; }
+.privacy-banner { position: fixed; inset: auto var(--gutter) 18px; z-index: 8; width: min(560px, calc(100% - 2 * var(--gutter))); margin-inline: auto 0; padding: 15px 20px; background: var(--ivory); color: var(--walnut); border: 1px solid var(--line); box-shadow: 0 5px 22px #25160724; }
+.privacy-banner p, .privacy-options p { font-size: .86rem; }
+.privacy-banner .guide-links { margin-bottom: 0; }
+.privacy-options { display: grid; justify-items: start; gap: 12px; margin-top: 15px; }
+.privacy-options label { display: flex; gap: 8px; align-items: center; }
+.privacy-options input { appearance: auto; accent-color: var(--walnut); }
+
+.configuration-specs dl { display: grid; gap: 4px; margin-top: 10px; }
+.configuration-specs dl div { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 14px; border-bottom: 1px solid var(--line); padding-block: 6px; font-size: .85rem; }
+.configuration-specs dt { color: var(--walnut); font-weight: 600; }
+.configuration-specs dd { margin: 0; overflow-wrap: anywhere; }
+
+.currency-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-block: 22px; }
+.currency-form label { display: grid; gap: 4px; color: var(--walnut); font-size: .84rem; }
+.currency-form :is(input, select) { max-width: 100%; min-height: 46px; padding: 8px 10px; border: 1px solid var(--line); background: var(--white); }
+.currency-result strong { color: var(--walnut); }

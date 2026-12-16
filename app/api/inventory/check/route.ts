@@ -25,7 +25,7 @@ export async function POST(request: Request) {
       where: {
         productId_metal_shape_caratPoints: signature,
         active: true,
-        product: { active: true },
+        product: { active: true, archivedAt: null, categoryRecord: { active: true } },
       },
       select: {
         product: { select: { sizeLabel: true, sizeOptions: true } },

@@ -7,6 +7,12 @@ const config: NextConfig = {
   experimental: { serverActions: { allowedOrigins: previewHost ? [previewHost] : [], bodySizeLimit: "9mb" } },
   async headers() {
     return [{
+      source: "/:path*",
+      headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      ],
+    }, {
       source: "/admin/:path*",
       headers: [
         { key: "Cache-Control", value: "private, no-store" },

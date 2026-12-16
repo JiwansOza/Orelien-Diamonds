@@ -1,9 +1,8 @@
 import { AdminForm } from "./form";
-import { catalogueCategories } from "@/lib/admin-catalogue";
 import { saveProduct } from "@/app/admin/catalogue-actions";
 import type { Product } from "@/generated/prisma/client";
 
-export function ProductForm({ product, images, managedPhotos }: { product?: Product; images: string[]; managedPhotos?: boolean }) {
+export function ProductForm({ product, images, categories, managedPhotos }: { product?: Product; images: string[]; categories: { id: string; label: string }[]; managedPhotos?: boolean }) {
   return (
     <AdminForm action={saveProduct.bind(null, product?.id ?? null)} submit={product ? "Save product" : "Create product"} className="admin-card admin-edit-form">
       {product && <input type="hidden" name="revision" value={product.updatedAt.toISOString()} />}
@@ -12,7 +11,7 @@ export function ProductForm({ product, images, managedPhotos }: { product?: Prod
         {!product && <label>Product slug<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={110} placeholder="example-ring" /></label>}
         <label>Category<select name="category" required defaultValue={product?.category ?? ""}>
           <option value="" disabled>Choose a category</option>
-          {catalogueCategories.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          {categories.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
         </select></label>
         <label>Jewellery type<input name="group" required maxLength={70} defaultValue={product?.group} placeholder="Engagement ring" /></label>
         <label>Display order<input name="displayOrder" type="number" min={0} step={1} required defaultValue={product?.displayOrder ?? 0} /></label>
@@ -25,6 +24,13 @@ export function ProductForm({ product, images, managedPhotos }: { product?: Prod
           <label>Image description<input name="alt" required maxLength={220} defaultValue={product?.alt} /></label>
         </>}
       </div>
+      <fieldset>
+        <legend>Search appearance</legend>
+        <div className="admin-fields">
+          <label>Search title<input name="seoTitle" maxLength={70} defaultValue={product?.seoTitle ?? ""} /></label>
+          <label>Search description<textarea name="seoDescription" maxLength={170} defaultValue={product?.seoDescription ?? ""} /></label>
+        </div>
+      </fieldset>
       <fieldset>
         <legend>Sizing</legend>
         <div className="admin-fields">

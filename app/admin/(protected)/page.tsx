@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
-import { catalogueCategories } from "@/lib/admin-catalogue";
 import { getDb } from "@/lib/db";
 
 export default async function AdminDashboard() {
   await requireAdmin();
   const products = await getDb().product.findMany({
     orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
-    select: { id: true, name: true, category: true, active: true, _count: { select: { variants: true } } },
+    select: { id: true, name: true, categoryRecord: { select: { label: true, active: true } }, archivedAt: true, active: true, _count: { select: { variants: true } } },
   });
   return (
     <>
@@ -22,9 +21,9 @@ export default async function AdminDashboard() {
           <tbody>{products.map((product) => (
             <tr key={product.id}>
               <th scope="row"><Link href={`/admin/products/${product.id}`}>{product.name}</Link></th>
-              <td>{catalogueCategories.find(({ id }) => id === product.category)?.label}</td>
+              <td>{product.categoryRecord.label}</td>
               <td>{product._count.variants}</td>
-              <td>{product.active ? "Active" : "Draft"}</td>
+              <td>{product.archivedAt ? "Archived" : !product.categoryRecord.active ? "Category hidden" : product.active ? "Active" : "Draft"}</td>
             </tr>
           ))}</tbody>
         </table>

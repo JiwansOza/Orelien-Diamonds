@@ -1,14 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
-import { categories, collectionPath, productsFor, type Collection, isUploadedPhoto } from "@/lib/catalog";
-import { getCatalogue } from "@/lib/catalogue-server";
+import { collectionPath, productsFor, type Collection, isUploadedPhoto } from "@/lib/catalog";
+import { getCatalogue, getCollections, getStorefrontContent } from "@/lib/catalogue-server";
 import { media } from "@/lib/media";
 import { Breadcrumbs } from "./breadcrumbs";
 import { CatalogueGrid } from "./catalogue-grid";
 import { SiteFrame } from "./site-frame";
 
 export async function CollectionPage({ collection }: { collection: Collection }) {
-  const items = productsFor(await getCatalogue(), collection.id);
+  const [products, categories, content] = await Promise.all([getCatalogue(), getCollections(), getStorefrontContent()]);
+  const items = productsFor(products, collection.id);
   const editorial = collection.id === "all" || collection.id === "custom";
   const item = items[0];
   return (
@@ -31,9 +32,10 @@ export async function CollectionPage({ collection }: { collection: Collection })
         <section className="catalogue-section" aria-label="Collections">
           <nav className="catalogue-categories" aria-label="Jewellery categories">
             {categories.map(({ id, label }) => (
-              <Link key={id} href={collectionPath(id)} aria-current={id === collection.id ? "page" : undefined}>{label}</Link>
+              <Link key={id} href={collectionPath(id, categories)} aria-current={id === collection.id ? "page" : undefined}>{label}</Link>
             ))}
           </nav>
+          {content?.collectionNote && <p className="collection-note">{content.collectionNote}</p>}
           <CatalogueGrid key={collection.id} items={items} />
         </section>
       </div>

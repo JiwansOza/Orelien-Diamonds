@@ -1,7 +1,7 @@
 import type { Product, Variant } from "../lib/catalog";
 
 type SeedVariant = Omit<Variant, "availableSizes">;
-type SeedProduct = Omit<Product, "variants" | "photos"> & { variants: [SeedVariant, ...SeedVariant[]] };
+type SeedProduct = Omit<Product, "variants" | "photos" | "seoTitle" | "seoDescription"> & { variants: [SeedVariant, ...SeedVariant[]] };
 
 const ringSizes = {
   label: "Ring size",

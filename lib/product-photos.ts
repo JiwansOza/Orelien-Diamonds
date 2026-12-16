@@ -19,7 +19,7 @@ export async function serveProductPhoto(id: string, admin = false) {
   const photo = await getDb().productPhoto.findFirst({
     where: {
       id,
-      ...(admin ? {} : { product: { active: true, variants: { some: { active: true } } } }),
+      ...(admin ? {} : { product: { active: true, archivedAt: null, categoryRecord: { active: true }, variants: { some: { active: true } } } }),
     },
     select: { content: true },
   });

@@ -8,8 +8,8 @@ export const categories = [
   { id: "bracelets", label: "Bracelets", slug: "bracelets", title: "Diamond bracelets", description: "Explore lab-grown diamond bracelet concepts in different gold finishes." },
 ] as const;
 
-export type Collection = (typeof categories)[number];
-export type Category = Collection["id"];
+export type Collection = { id: string; label: string; slug: string; title: string; description: string };
+export type Category = string;
 export type Currency = "INR" | "USD" | "GBP";
 export type Country = "India" | "United States" | "United Kingdom";
 type DemoPrice = Record<Currency, number>;
@@ -20,6 +20,12 @@ export type Variant = {
   carat: number;
   price: DemoPrice;
   availableSizes: string[];
+  stoneCount?: number | null;
+  measurements?: string | null;
+  grade?: string | null;
+  gradingReportUrl?: string | null;
+  leadTime?: string | null;
+  madeToOrder?: boolean;
 };
 
 type SizeOptions = { label: string; values: readonly string[]; note: string };
@@ -34,13 +40,15 @@ export type Product = {
   id: string;
   slug: string;
   name: string;
-  category: Exclude<Category, "all" | "custom">;
+  category: Category;
   group: string;
   image: string;
   alt: string;
   photos?: ProductPhotoView[];
   description: string;
   bespokeConcept?: boolean;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
   variants: [Variant, ...Variant[]];
   sizes?: SizeOptions;
 };
@@ -54,8 +62,8 @@ export const categoryTiles: { category: Exclude<Category, "all" | "custom">; tit
 export const countries: Country[] = ["India", "United States", "United Kingdom"];
 export const currencies: Currency[] = ["INR", "USD", "GBP"];
 
-export function collectionPath(category: Category) {
-  const slug = categories.find((collection) => collection.id === category)?.slug;
+export function collectionPath(category: Category, available: readonly Collection[] = categories) {
+  const slug = available.find((collection) => collection.id === category)?.slug;
   return slug ? `/collections/${slug}` : "/collections";
 }
 

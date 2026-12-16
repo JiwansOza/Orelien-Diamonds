@@ -13,3 +13,15 @@ export function getBusinessContact() {
     address: process.env.ORELIEN_CONTACT_ADDRESS?.trim(),
   };
 }
+
+export function getSocialLinks() {
+  const profiles = [
+    { label: "Instagram", value: process.env.ORELIEN_INSTAGRAM_URL, domains: ["www.instagram.com", "instagram.com"] },
+    { label: "LinkedIn", value: process.env.ORELIEN_LINKEDIN_URL, domains: ["www.linkedin.com", "linkedin.com"] },
+  ];
+  return profiles.flatMap(({ label, value, domains }) => {
+    const url = value ? URL.parse(value) : null;
+    return url && url.protocol === "https:" && domains.includes(url.hostname) && !url.username && !url.password && url.pathname !== "/"
+      ? [{ label, href: url.href }] : [];
+  });
+}

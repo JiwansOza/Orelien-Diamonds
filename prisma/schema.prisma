@@ -8,19 +8,33 @@ datasource db {
   provider = "postgresql"
 }
 
-enum ProductCategory {
-  earrings
-  engagement
-  bands
-  necklaces
-  bracelets
+model CatalogueCategory {
+  id           String    @id
+  slug         String    @unique
+  label        String
+  title        String
+  description  String
+  active       Boolean   @default(true)
+  displayOrder Int       @default(0)
+  updatedAt    DateTime  @default(now()) @updatedAt
+  products     Product[]
+}
+
+model StorefrontContent {
+  id                  String    @id
+  homepageIntro       String?
+  homepageTitle       String?
+  homepageDescription String?
+  collectionNote      String?
+  updatedAt           DateTime  @default(now()) @updatedAt
 }
 
 model Product {
   id             String           @id
   slug           String           @unique
   name           String
-  category       ProductCategory
+  category       String
+  categoryRecord CatalogueCategory @relation(fields: [category], references: [id], onDelete: Restrict)
   group          String
   image          String
   alt            String
@@ -34,8 +48,12 @@ model Product {
   updatedAt      DateTime         @default(now()) @updatedAt
   variants       ProductVariant[]
   photos         ProductPhoto[]
+  archivedAt     DateTime?
+  seoTitle       String?
+  seoDescription String?
 
   @@index([active, displayOrder])
+  @@index([category])
 }
 
 model ProductPhoto {
@@ -64,6 +82,12 @@ model ProductVariant {
   displayOrder  Int                @default(0)
   updatedAt     DateTime           @default(now()) @updatedAt
   inventory     VariantInventory[]
+  stoneCount    Int?
+  measurements  String?
+  grade         String?
+  gradingReportUrl String?
+  leadTime      String?
+  madeToOrder   Boolean @default(false)
 
   @@unique([productId, metal, shape, caratPoints])
   @@index([productId, active, displayOrder])
@@ -144,6 +168,9 @@ enum AdminAuditKind {
   PRODUCT_CREATED
   PRODUCT_UPDATED
   PRODUCT_PHOTOS_UPDATED
+  PRODUCT_AVAILABILITY_UPDATED
+  CATEGORY_UPDATED
+  STOREFRONT_CONTENT_UPDATED
   VARIANT_CREATED
   VARIANT_UPDATED
   STOCK_UPDATED

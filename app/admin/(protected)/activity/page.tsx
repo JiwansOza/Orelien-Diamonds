@@ -8,6 +8,8 @@ const pageSize = 40;
 const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
 
 function entryPath(entry: AdminAuditEvent) {
+  if (entry.kind === "CATEGORY_UPDATED") return "/admin/categories";
+  if (entry.kind === "STOREFRONT_CONTENT_UPDATED") return "/admin/content";
   if (entry.kind === "ENQUIRY_STATUS_UPDATED") return `/admin/enquiries/${entry.entityId}`;
   if (entry.productId) return `/admin/products/${entry.productId}/variants/${entry.entityId}`;
   return `/admin/products/${entry.entityId}`;

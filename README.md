@@ -86,7 +86,7 @@ When `DATABASE_URL` is unset, the storefront uses the demo catalogue and stock v
 
 ## Approved business contact details
 
-Set the optional `ORELIEN_CONTACT_EMAIL`, `ORELIEN_CONTACT_PHONE`, `ORELIEN_CONTACT_WHATSAPP` and `ORELIEN_CONTACT_ADDRESS` environment variables to publish verified channels on Bespoke and Customer Care. Use international format with a leading plus sign and no spaces for the telephone and WhatsApp numbers. The online enquiry form continues to use PostgreSQL.
+Set the optional `ORELIEN_CONTACT_EMAIL`, `ORELIEN_CONTACT_PHONE`, `ORELIEN_CONTACT_WHATSAPP` and `ORELIEN_CONTACT_ADDRESS` environment variables to publish verified channels on Bespoke and Customer Care. Use international format with a leading plus sign and no spaces for the telephone and WhatsApp numbers. The online enquiry form continues to use PostgreSQL. Approved Instagram and LinkedIn profile URLs can be set with `ORELIEN_INSTAGRAM_URL` and `ORELIEN_LINKEDIN_URL`.
 
 ## Product photos
 
@@ -99,3 +99,14 @@ Uploads are converted to WebP and stored in PostgreSQL with the gallery order. D
 The Activity tab at /admin/activity shows which administrator changed a product, variant, stock quantity or enquiry status. Open an entry to compare the previous and saved values or filter the list by activity type.
 
 Activity entries are written in the same PostgreSQL transaction as the changes they describe. The history starts with changes saved after the activity migration. Enquiry entries identify the record by reference and store the status change.
+
+## Hosted database and release setup
+
+1. Configure the hosted PostgreSQL connection in the deployment environment as `DATABASE_URL`. Use the provider’s recommended pooled application URL with TLS. If migrations need a direct or session-pooler URL, set `DIRECT_DATABASE_URL` in the migration environment. Keep both values in secret settings. For Supabase, use the PostgreSQL connection settings under **Connect**. The Project URL and publishable API key are for the Data API. The app uses a server-side PostgreSQL URL. The migrations enable row-level security and keep the catalogue, enquiries and admin tables private to the server. Use the database owner connection or a server role with the required table access and RLS bypass.
+2. After taking a snapshot of any existing hosted database, run `npm run db:migrate` against the intended database. Run `npm run db:seed` only for an explicitly approved demo catalogue. Create the owner’s first admin account with the existing `npm run admin:invite` workflow for the target environment.
+3. Check the database provider’s backup retention. For a logical export, use a compatible `pg_dump` with a direct or session-pooler connection and an encrypted backup destination. Verify restore into an isolated database before any live recovery.
+4. Set `NEXT_PUBLIC_SITE_URL` to the approved HTTPS origin for canonical product URLs and the sitemap. Keep `ORELIEN_ALLOW_INDEXING` off until approved catalogue content and policies are ready. `ORELIEN_GOOGLE_SITE_VERIFICATION` accepts the Search Console HTML tag value. Submit the sitemap in Search Console after launch.
+5. Set `ORELIEN_GA_MEASUREMENT_ID` only for the approved analytics property. Analytics loads after opt-in. The Privacy Choices page lets visitors change consent and clear their browser’s storefront data.
+6. Verify the storefront, admin redirect, database connection, enquiry confirmation, category visibility and asset delivery on the target deployment.
+
+The Currency Guide uses published ECB reference rates for indicative estimates. Admin-entered prices for GBP, INR and USD remain the display prices for each region. Shipping terms and destination rules need approved business inputs. The policies page contains preview disclosures and care guidance until approved terms are supplied.

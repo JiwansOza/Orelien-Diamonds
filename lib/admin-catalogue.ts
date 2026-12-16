@@ -2,15 +2,9 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { categories, type Product } from "./catalog";
-import { Prisma, type ProductCategory } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 
 export class CatalogueInputError extends Error {}
-
-export const catalogueCategories = categories.filter(({ id }) => id !== "all" && id !== "custom") as readonly {
-  id: Product["category"];
-  label: string;
-}[];
 
 export async function catalogueImages() {
   const files = await readdir(join(process.cwd(), "public", "images"), { withFileTypes: true });
@@ -18,7 +12,7 @@ export async function catalogueImages() {
     .map(({ name }) => "/images/" + name).sort();
 }
 
-function text(form: FormData, key: string, label: string, max: number, required = true) {
+export function readCatalogueText(form: FormData, key: string, label: string, max: number, required = true) {
   const raw = form.get(key);
   const value = typeof raw === "string" ? raw.trim() : "";
   if (required && !value) throw new CatalogueInputError(label + " is required.");
@@ -42,52 +36,83 @@ function hundredths(value: string, label: string) {
 }
 
 export async function parseProductImage(form: FormData) {
-  const image = text(form, "image", "Product image", 300);
+  const image = readCatalogueText(form, "image", "Product image", 300);
   if (!(await catalogueImages()).includes(image)) throw new CatalogueInputError("Choose an image from the catalogue library.");
-  return { image, alt: text(form, "alt", "Image description", 220) };
+  return { image, alt: readCatalogueText(form, "alt", "Image description", 220) };
 }
 
 export function parseProduct(form: FormData) {
-  const category = text(form, "category", "Category", 40);
-  if (!catalogueCategories.some(({ id }) => id === category)) throw new CatalogueInputError("Choose a category.");
-  const sizeOptions = [...new Set(text(form, "sizeOptions", "Size options", 1000, false)
+  const category = readCatalogueText(form, "category", "Category", 110);
+  const sizeOptions = [...new Set(readCatalogueText(form, "sizeOptions", "Size options", 1000, false)
     .split(/[\n,]+/).map((size) => size.trim()).filter(Boolean))];
   if (sizeOptions.some((size) => size.length > 40)) throw new CatalogueInputError("Each size must be 40 characters or fewer.");
-  const sizeLabel = text(form, "sizeLabel", "Size label", 60, false);
+  const sizeLabel = readCatalogueText(form, "sizeLabel", "Size label", 60, false);
   if (Boolean(sizeLabel) !== Boolean(sizeOptions.length)) throw new CatalogueInputError("Provide both a size label and sizes, or leave both fields empty.");
 
   return {
-    name: text(form, "name", "Product name", 120),
-    category: category as ProductCategory,
-    group: text(form, "group", "Jewellery type", 70),
-    description: text(form, "description", "Description", 2000),
+    name: readCatalogueText(form, "name", "Product name", 120),
+    category,
+    group: readCatalogueText(form, "group", "Jewellery type", 70),
+    description: readCatalogueText(form, "description", "Description", 2000),
+    seoTitle: readCatalogueText(form, "seoTitle", "Search title", 70, false) || null,
+    seoDescription: readCatalogueText(form, "seoDescription", "Search description", 170, false) || null,
     sizeLabel: sizeLabel || null,
-    sizeNote: text(form, "sizeNote", "Sizing note", 300, false) || null,
+    sizeNote: readCatalogueText(form, "sizeNote", "Sizing note", 300, false) || null,
     sizeOptions,
-    displayOrder: integer(text(form, "displayOrder", "Display order", 10), "Display order"),
+    displayOrder: integer(readCatalogueText(form, "displayOrder", "Display order", 10), "Display order"),
     active: form.get("active") === "on",
     bespokeConcept: form.get("bespokeConcept") === "on",
   };
 }
 
 export function parseSlug(form: FormData) {
-  const slug = text(form, "slug", "Product slug", 110).toLowerCase();
+  const slug = readCatalogueText(form, "slug", "Product slug", 110).toLowerCase();
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new CatalogueInputError("Use letters, numbers and hyphens for the product slug.");
   return slug;
 }
 
 export function parseVariant(form: FormData) {
-  const caratPoints = hundredths(text(form, "carat", "Total carat weight", 12), "Total carat weight");
+  const caratPoints = hundredths(readCatalogueText(form, "carat", "Total carat weight", 12), "Total carat weight");
   if (!caratPoints) throw new CatalogueInputError("Total carat weight must be greater than zero.");
+  const stoneCountText = readCatalogueText(form, "stoneCount", "Stone count", 6, false);
+  const stoneCount = stoneCountText ? integer(stoneCountText, "Stone count") : null;
+  if (stoneCount === 0) throw new CatalogueInputError("Stone count must be greater than zero.");
+  const report = readCatalogueText(form, "gradingReportUrl", "Grading report URL", 600, false);
+  const reportUrl = report ? URL.parse(report) : null;
+  if (report && (!reportUrl || reportUrl.protocol !== "https:" || reportUrl.username || reportUrl.password)) {
+    throw new CatalogueInputError("Use an HTTPS grading report link.");
+  }
+
 
   return {
-    metal: text(form, "metal", "Metal", 80),
-    shape: text(form, "shape", "Diamond shape", 80),
+    metal: readCatalogueText(form, "metal", "Metal", 80),
+    shape: readCatalogueText(form, "shape", "Diamond shape", 80),
     caratPoints,
-    priceInrMinor: hundredths(text(form, "priceInr", "INR price", 12), "INR price"),
-    priceUsdMinor: hundredths(text(form, "priceUsd", "USD price", 12), "USD price"),
-    priceGbpMinor: hundredths(text(form, "priceGbp", "GBP price", 12), "GBP price"),
-    displayOrder: integer(text(form, "displayOrder", "Display order", 10), "Display order"),
+    stoneCount,
+    gradingReportUrl: reportUrl?.href ?? null,
+    measurements: readCatalogueText(form, "measurements", "Measurements", 100, false) || null,
+    grade: readCatalogueText(form, "grade", "Grading details", 160, false) || null,
+    leadTime: readCatalogueText(form, "leadTime", "Estimated lead time", 100, false) || null,
+    madeToOrder: form.get("madeToOrder") === "on",
+    priceInrMinor: hundredths(readCatalogueText(form, "priceInr", "INR price", 12), "INR price"),
+    priceUsdMinor: hundredths(readCatalogueText(form, "priceUsd", "USD price", 12), "USD price"),
+    priceGbpMinor: hundredths(readCatalogueText(form, "priceGbp", "GBP price", 12), "GBP price"),
+    displayOrder: integer(readCatalogueText(form, "displayOrder", "Display order", 10), "Display order"),
+    active: form.get("active") === "on",
+  };
+}
+
+export function parseCategory(form: FormData) {
+  const slug = parseSlug(form);
+  if (slug === "custom-designs" || slug === "all" || slug === "custom") {
+    throw new CatalogueInputError("Choose a different collection address.");
+  }
+  return {
+    slug,
+    label: readCatalogueText(form, "label", "Category label", 60),
+    title: readCatalogueText(form, "title", "Page heading", 100),
+    description: readCatalogueText(form, "description", "Description", 300),
+    displayOrder: integer(readCatalogueText(form, "displayOrder", "Display order", 10), "Display order"),
     active: form.get("active") === "on",
   };
 }
@@ -97,7 +122,7 @@ export function sizesFor(product: { sizeLabel: string | null; sizeOptions: strin
 }
 
 export function parseStock(form: FormData, sizes: string[]) {
-  return sizes.map((size, index) => ({ size, quantity: integer(text(form, `stock-${index}`, `Stock for ${size || "the variant"}`, 10), `Stock for ${size || "the variant"}`) }));
+  return sizes.map((size, index) => ({ size, quantity: integer(readCatalogueText(form, `stock-${index}`, `Stock for ${size || "the variant"}`, 10), `Stock for ${size || "the variant"}`) }));
 }
 
 export function checkRevision(form: FormData, field: string, timestamp: Date) {
@@ -125,6 +150,7 @@ export function refreshCatalogue(slug: string) {
   revalidatePath("/collections/[category]", "page");
   revalidatePath(`/products/${slug}`);
   revalidatePath("/bag");
+  revalidatePath("/sitemap.xml");
   revalidatePath("/admin");
   revalidatePath("/admin/activity");
 }

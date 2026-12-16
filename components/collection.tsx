@@ -3,12 +3,12 @@
 import type { KeyboardEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { categories, categoryTiles, collectionPath, productsFor, isUploadedPhoto } from "@/lib/catalog";
+import { categoryTiles, collectionPath, productsFor, isUploadedPhoto } from "@/lib/catalog";
 import { ProductCard } from "./product-card";
 import { usePreview } from "./preview-provider";
 
 export function Collection() {
-  const { products, category, chooseCategory } = usePreview();
+  const { products, collections: categories, category, chooseCategory } = usePreview();
   const filtered = category === "all" ? productsFor(products, "all").slice(0, 4) : productsFor(products, category);
 
   function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -45,20 +45,29 @@ export function Collection() {
 }
 
 export function BrowseCategories() {
-  const { products } = usePreview();
+  const { products, collections } = usePreview();
+  const visible = collections.filter(({ id }) => id !== "all" && id !== "custom");
+  const titles = new Map(categoryTiles.map(({ category, title }) => [category, title]));
+  const tiles = [...visible].sort((left, right) => {
+    const heroOrder = (category: string) => {
+      const position = categoryTiles.findIndex((tile) => tile.category === category);
+      return position < 0 ? categoryTiles.length : position;
+    };
+    return heroOrder(left.id) - heroOrder(right.id);
+  });
   return (
     <section className="section page-wrap browse" id="categories" aria-labelledby="browse-title">
       <div className="section-head">
         <h2 id="browse-title">Choose by Category</h2>
       </div>
       <div className="browse-grid">
-        {categoryTiles.map(({ category, title }) => {
+        {tiles.map(({ id: category, label }) => {
           const item = productsFor(products, category)[0];
           if (!item) return null;
           return (
-            <Link href={collectionPath(category)} key={category} className="category-tile">
+            <Link href={collectionPath(category, collections)} key={category} className="category-tile">
               <span className="category-photo"><Image src={item.image} unoptimized={isUploadedPhoto(item.image)} alt="" fill sizes="(max-width: 650px) 45vw, 20vw" /></span>
-              <span>{title}</span>
+              <span>{titles.get(category) ?? label}</span>
             </Link>
           );
         })}

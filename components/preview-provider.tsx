@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useState, useSyncExternalStore } from "react";
-import { categories, countries, currencies, type Category, type Country, type Currency, type Product } from "@/lib/catalog";
+import { countries, currencies, type Category, type Collection, type Country, type Currency, type Product } from "@/lib/catalog";
 
 import { bagLineKey, comparisonSize, readBag, readComparison, resolveSelection, validSize, type BagLine, type ProductSelection } from "@/lib/storefront";
 
@@ -17,9 +17,11 @@ type AddResult = "added" | Exclude<InventoryStatus, "available">;
 
 type Preview = {
   products: Product[];
+  collections: readonly Collection[];
   preferences: Preferences;
   category: Category;
   chooseCategory: (category: Category) => void;
+  resetPreferences: () => Promise<void>;
   setRegion: (country: Country, currency: Currency) => Promise<void>;
   toggleSaved: (id: string) => Promise<void>;
   addToBag: (selection: ProductSelection, size: string) => Promise<AddResult>;
@@ -105,8 +107,7 @@ async function checkInventory(selection: ProductSelection, size: string, quantit
 }
 
 function readCategory(): Category {
-  const value = new URLSearchParams(window.location.search).get("category");
-  return categories.find(({ id }) => id === value)?.id ?? "all";
+  return new URLSearchParams(window.location.search).get("category") ?? "all";
 }
 
 const subscribeToLocation = (listener: () => void) => {
@@ -117,21 +118,24 @@ const initialCategory = (): Category => "all";
 
 const PreviewContext = createContext<Preview | null>(null);
 
-export function PreviewProvider({ children, products }: { children: React.ReactNode; products: Product[] }) {
+export function PreviewProvider({ children, products, collections }: { children: React.ReactNode; products: Product[]; collections: readonly Collection[] }) {
   const preferences = useSyncExternalStore(subscribe, getPreferences, () => defaultPreferences);
   const locationCategory = useSyncExternalStore(subscribeToLocation, readCategory, initialCategory);
   const [selectedCategory, setCategory] = useState<Category | null>(null);
-  const category = selectedCategory ?? locationCategory;
+  const currentCategory = selectedCategory ?? locationCategory;
+  const category = collections.find(({ id }) => id === currentCategory)?.id ?? "all";
   const chooseCategory = useCallback((next: Category) => {
-    setCategory(categories.some(({ id }) => id === next) ? next : "all");
-  }, []);
+    setCategory(collections.some(({ id }) => id === next) ? next : "all");
+  }, [collections]);
 
   return (
     <PreviewContext.Provider value={{
       products,
+      collections,
       preferences: { ...preferences, comparison: preferences.comparison.filter((selection) => resolveSelection(selection, products)) },
       category,
       chooseCategory,
+      resetPreferences: () => mutatePreferences(() => ({ next: defaultPreferences, result: undefined })),
       setRegion: (country, currency) => mutatePreferences((current) => ({
         next: { ...current, country, currency }, result: undefined,
       })),

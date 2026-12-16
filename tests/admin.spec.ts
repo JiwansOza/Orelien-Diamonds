@@ -215,3 +215,63 @@ test("owner can set up admin access, add and edit products and variants, and upd
 
   await db.$disconnect();
 });
+
+test("owner can manage category visibility, restore a product and update storefront copy", async ({ page, context, request, baseURL }) => {
+  test.skip(!isolated, "Catalogue controls require an isolated admin verification database.");
+  const db = getDb();
+  const token = newToken();
+  await db.adminSession.create({ data: { adminId, tokenHash: tokenHash(token), expiresAt: new Date(Date.now() + 60_000) } });
+  await context.addCookies([{ name: "orelien-admin-session", value: token, domain: new URL(baseURL!).hostname,
+    path: "/admin", httpOnly: true, sameSite: "Lax" }]);
+  const slug = `quality-review-${Date.now()}`;
+  const productId = `${slug}-piece`;
+  try {
+    await page.goto("/admin/categories");
+    const create = page.locator("form").filter({ has: page.getByRole("button", { name: "Add category" }) });
+    await create.getByLabel("Category label").fill("Quality review");
+    await create.getByLabel("Collection address").fill(slug);
+    await create.getByLabel("Page heading").fill("Quality review jewellery");
+    await create.getByLabel("Description").fill("Private verification category.");
+    await create.getByRole("button", { name: "Add category" }).click();
+    await expect(page.getByRole("status")).toHaveText("Category saved.");
+    const category = await db.catalogueCategory.findUniqueOrThrow({ where: { slug } });
+    await db.product.create({ data: {
+      id: productId, slug: productId, name: "Review solitaire", category: category.id, group: "Ring",
+      image: "/images/solitaire.webp", alt: "Solitaire test image", description: "Internal verification piece.",
+      variants: { create: { metal: "14K yellow gold", shape: "Round brilliant", caratPoints: 100, priceInrMinor: 100, priceUsdMinor: 100, priceGbpMinor: 100 } },
+    } });
+    const itemUrl = `/products/${productId}`;
+    expect((await request.get(`/collections/${slug}`)).status()).toBe(200);
+    expect((await request.get(itemUrl)).status()).toBe(200);
+
+    const categoryEditor = page.locator("details").filter({ hasText: "Quality review" });
+    await categoryEditor.locator("summary").click();
+    await categoryEditor.getByRole("checkbox", { name: "Visible on storefront" }).uncheck();
+    await categoryEditor.getByRole("button", { name: "Save category" }).click();
+    await expect(categoryEditor.locator("summary")).toContainText("Hidden");
+    expect((await request.get(`/collections/${slug}`)).status()).toBe(404);
+    expect((await request.get(itemUrl)).status()).toBe(404);
+
+    await page.goto(`/admin/products/${productId}`);
+    await page.locator("summary").filter({ hasText: "Archive product" }).click();
+    await page.getByRole("button", { name: "Archive this product" }).click();
+    await expect(page.getByRole("status")).toHaveText("Product archived.");
+    await page.locator("summary").filter({ hasText: "Restore product" }).click();
+    await page.getByRole("button", { name: "Restore as draft" }).click();
+    await expect(page.getByRole("status")).toHaveText("Product restored as a draft.");
+    expect(await db.product.findUnique({ where: { id: productId }, select: { active: true, archivedAt: true } }))
+      .toEqual({ active: false, archivedAt: null });
+
+    await page.goto("/admin/content");
+    await page.getByLabel("Homepage introduction").fill("A private verification introduction.");
+    await page.getByRole("button", { name: "Save content" }).click();
+    await expect(page.getByRole("status")).toHaveText("Storefront content saved.");
+    await page.goto("/");
+    await expect(page.getByText("A private verification introduction.", { exact: true })).toBeVisible();
+  } finally {
+    await db.product.deleteMany({ where: { id: productId } });
+    await db.catalogueCategory.deleteMany({ where: { slug } });
+    await db.storefrontContent.deleteMany({ where: { id: "storefront", homepageIntro: "A private verification introduction." } });
+    await db.adminSession.deleteMany({ where: { tokenHash: tokenHash(token) } });
+  }
+});

@@ -14,6 +14,7 @@ export default function PrivateLabel() {
       <article className="page-wrap article-layout">
         <h1>Private Label</h1>
         <p>Share your collection brief, sample requirements and expected production volume.</p>
+        <Link href="/contact" className="text-link">Business contacts</Link>
         <EnquirySection kind="PRIVATE_LABEL" />
         <Link className="text-link" href="/wholesale">Explore wholesale enquiries</Link>
       </article>

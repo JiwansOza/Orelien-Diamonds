@@ -50,6 +50,7 @@ export async function saveProductPhotos(productId: string, change: PhotoChange, 
     slug = await getDb().$transaction(async (tx) => {
       const product = await lockProduct(tx, productId);
       checkRevision(form, "revision", product.updatedAt);
+      if (product.archivedAt) throw new CatalogueInputError("Restore this product before editing.");
       const photos = await tx.productPhoto.findMany({ where: { productId }, ...productPhotoList });
       const library = { id: randomUUID(), position: 0, libraryPath: product.image, alt: product.alt };
       const current = photos.length ? photos : [library];
