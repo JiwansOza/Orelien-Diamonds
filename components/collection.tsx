@@ -23,7 +23,7 @@ export function Collection() {
 
   return (
     <section className="section page-wrap collection" id="collections" aria-labelledby="collection-title">
-      <div className="section-head">
+      <div className="section-head" data-reveal>
         <p className="eyebrow">Fine Jewellery</p>
         <h2 id="collection-title">Our Signature Collection</h2>
       </div>
@@ -57,7 +57,7 @@ export function BrowseCategories() {
   });
   return (
     <section className="section page-wrap browse" id="categories" aria-labelledby="browse-title">
-      <div className="section-head">
+      <div className="section-head" data-reveal>
         <h2 id="browse-title">Choose by Category</h2>
       </div>
       <div className="browse-grid">
@@ -65,8 +65,8 @@ export function BrowseCategories() {
           const item = productsFor(products, category)[0];
           if (!item) return null;
           return (
-            <Link href={collectionPath(category, collections)} key={category} className="category-tile">
-              <span className="category-photo"><Image src={item.image} unoptimized={isUploadedPhoto(item.image)} alt="" fill sizes="(max-width: 650px) 45vw, 20vw" /></span>
+            <Link href={collectionPath(category, collections)} key={category} className="category-tile" data-reveal>
+              <span className="category-photo"><Image src={item.image} unoptimized={isUploadedPhoto(item.image)} alt="" fill loading="lazy" sizes="(max-width: 650px) 45vw, 20vw" /></span>
               <span>{titles.get(category) ?? label}</span>
             </Link>
           );

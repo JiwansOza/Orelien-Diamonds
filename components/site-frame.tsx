@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Brand, SiteHeader } from "./site-header";
 import { RegionControl } from "./region-control";
 import { ComparisonDrawer } from "./product-comparison";
+import { ScrollReveal } from "./scroll-reveal";
 import { PreviewProvider } from "./preview-provider";
 
 export async function SiteFrame({ children }: { children: React.ReactNode }) {
@@ -17,6 +18,7 @@ export async function SiteFrame({ children }: { children: React.ReactNode }) {
       <SiteHeader />
       {database !== "connected" && <p className="storefront-preview-note">Storefront preview. Products, prices and stock shown are for demonstration.</p>}
       <main id="main-content" tabIndex={-1}>{children}</main>
+      <ScrollReveal />
       <ComparisonDrawer />
       <StorefrontPreferences measurement={measurementId()} />
       <footer className="site-footer">

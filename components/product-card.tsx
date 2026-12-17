@@ -27,9 +27,9 @@ export function ProductCard({
 }: { product: Product; startingVariant?: Variant; allowComparison?: boolean; sizes?: string }) {
   const { preferences } = usePreview();
   return (
-    <article className="product-card" id={product.id}>
+    <article className="product-card" data-reveal id={product.id}>
       <div className="product-photo">
-        <Image src={product.image} unoptimized={isUploadedPhoto(product.image)} alt={product.alt} fill sizes={sizes} />
+        <Image src={product.image} unoptimized={isUploadedPhoto(product.image)} alt={product.alt} fill loading="lazy" sizes={sizes} />
         <WishlistButton product={product} compact />
       </div>
       <div className="product-caption">

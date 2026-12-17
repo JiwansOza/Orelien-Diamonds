@@ -495,3 +495,48 @@ html[data-storefront-motion="still"] { scroll-behavior: auto; }
 .currency-form label { display: grid; gap: 4px; color: var(--walnut); font-size: .84rem; }
 .currency-form :is(input, select) { max-width: 100%; min-height: 46px; padding: 8px 10px; border: 1px solid var(--line); background: var(--white); }
 .currency-result strong { color: var(--walnut); }
+
+/* Storefront motion */
+@keyframes storefront-reveal {
+  from { opacity: var(--reveal-opacity, .25); translate: 0 var(--reveal-distance, 22px); }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes editorial-photo-drift {
+  from { transform: scale(1.1) translateY(-3%); }
+  to { transform: scale(1.1) translateY(3%); }
+}
+
+[data-scroll-photo] { overflow: clip; background: var(--sand); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-storefront-motion="system"] [data-revealed] {
+    animation: storefront-reveal 650ms cubic-bezier(.19, .78, .3, 1) var(--reveal-delay, 0ms) backwards;
+  }
+  html[data-storefront-motion="system"] [data-revealed]:focus-within { animation-duration: 1ms; animation-delay: 0ms; }
+  .hero-text { --reveal-distance: 14px; --reveal-opacity: .65; }
+  .product-card, .category-tile { --reveal-distance: 16px; }
+  .product-card:nth-child(2n), .category-tile:nth-child(2n), .education-card:nth-child(2) { --reveal-delay: 65ms; }
+  .product-card:nth-child(4n), .category-tile:nth-child(4n) { --reveal-delay: 120ms; }
+
+  html[data-storefront-motion="system"] .ring-canvas,
+  html[data-storefront-motion="system"] .hero-visual .ring-still { transition: opacity 360ms ease; }
+
+  html[data-storefront-motion="system"] .detail-photo img {
+    transition: transform 480ms cubic-bezier(.22, .72, .25, 1);
+  }
+}
+
+@media (max-width: 700px) {
+  [data-reveal] { --reveal-distance: 13px; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 721px) {
+  @supports (animation-timeline: view()) {
+    html[data-storefront-motion="system"] [data-scroll-photo] img {
+      animation: editorial-photo-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}

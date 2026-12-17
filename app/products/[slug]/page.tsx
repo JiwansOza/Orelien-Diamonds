@@ -51,14 +51,14 @@ export default async function ProductPage({ params }: Props) {
         ]} current={product.name} />
         <div className="detail-layout">
           <ProductGallery product={product} />
-          <section className="detail-copy" aria-labelledby="product-title">
+          <section className="detail-copy" data-reveal aria-labelledby="product-title">
             <p className="eyebrow">{product.group}</p>
             <h1 id="product-title">{product.name}</h1>
             <p className="detail-description">{product.description}</p>
             <ProductConfiguration product={product} />
           </section>
         </div>
-        <section className="detail-information" aria-label="Product information">
+        <section className="detail-information" data-reveal aria-label="Product information">
           <details>
             <summary>Diamond specifications</summary>
             <p>The total weight in each demo configuration refers to the diamonds in the piece. Stone count, measurements, grading and any report will be confirmed against approved product records.</p>
@@ -71,7 +71,7 @@ export default async function ProductPage({ params }: Props) {
           </details>
         </section>
         <section className="detail-related" aria-labelledby="related-title">
-          <h2 id="related-title">Explore more jewellery</h2>
+          <h2 id="related-title" data-reveal>Explore more jewellery</h2>
           <div className="product-grid">{related.map((item) => <ProductCard key={item.id} product={item} />)}</div>
           <Link href="/collections" className="text-link">View all collections</Link>
         </section>

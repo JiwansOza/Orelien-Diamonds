@@ -10,6 +10,7 @@ const views = [{ id: "full", label: "Full product view" }, { id: "detail", label
 export function ProductGallery({ product }: { product: Product }) {
   const [view, setView] = useState<(typeof views)[number]["id"]>("full");
   const [selected, setSelected] = useState(0);
+  const [enlarged, setEnlarged] = useState(false);
   const photos = product.photos ?? [];
   const photo = photos[selected] ?? { image: product.image, alt: product.alt };
   const photoView = photos.length ? "full" : view;
@@ -19,25 +20,28 @@ export function ProductGallery({ product }: { product: Product }) {
   return (
     <figure className="detail-gallery">
       <div className={`detail-photo photo-view-${photoView}`}>
-        <Image src={photo.image} alt={photo.alt} unoptimized={isUploadedPhoto(photo.image)} fill preload sizes="(max-width: 780px) 92vw, 48vw" />
+        <Image src={photo.image} alt={photo.alt} unoptimized={isUploadedPhoto(photo.image)} fill loading="eager" fetchPriority={selected === 0 ? "high" : "auto"} sizes="(max-width: 780px) 92vw, 48vw" />
         <button type="button" className="icon-control gallery-zoom" aria-label="Enlarge product photo"
-          onClick={() => dialog.current?.showModal()}><Expand size={18} strokeWidth={1.5} aria-hidden="true" /></button>
+          onClick={() => {
+            dialog.current?.showModal();
+            setEnlarged(true);
+          }}><Expand size={18} strokeWidth={1.5} aria-hidden="true" /></button>
       </div>
       {photos.length !== 1 && <div className="view-thumbnails" role="group" aria-label="Product photo views">
         {photos.length > 1 ? photos.map(({ image, alt }, index) => (
           <button type="button" key={image} aria-label={`Photo ${index + 1}: ${alt}`}
             aria-pressed={selected === index} onClick={() => setSelected(index)}>
-            <Image src={image} alt="" fill sizes="76px" unoptimized={isUploadedPhoto(image)} />
+            <Image src={image} alt="" fill loading="lazy" sizes="76px" unoptimized={isUploadedPhoto(image)} />
           </button>
         )) : views.map(({ id, label }) => (
           <button type="button" key={id} aria-label={label} aria-pressed={view === id} onClick={() => setView(id)}
             className={`photo-view-${id}`}>
-            <Image src={product.image} alt="" fill sizes="76px" />
+            <Image src={product.image} alt="" fill loading="lazy" sizes="76px" unoptimized={isUploadedPhoto(product.image)} />
           </button>
         ))}
       </div>}
       {!isUploadedPhoto(photo.image) && <figcaption>Concept photography. The selected configuration may differ from the image.</figcaption>}
-      <dialog className="gallery-dialog" ref={dialog} aria-labelledby={dialogTitle}>
+      <dialog className="gallery-dialog" ref={dialog} onClose={() => setEnlarged(false)} aria-labelledby={dialogTitle}>
         <div className="dialog-top">
           <h2 id={dialogTitle}>{product.name}</h2>
           <button type="button" className="icon-control" aria-label="Close photo" onClick={() => dialog.current?.close()}>
@@ -45,7 +49,7 @@ export function ProductGallery({ product }: { product: Product }) {
           </button>
         </div>
         <div className={`gallery-dialog-photo photo-view-${photoView}`}>
-          <Image src={photo.image} alt={photo.alt} unoptimized={isUploadedPhoto(photo.image)} fill sizes="(max-width: 690px) 92vw, 570px" />
+          {enlarged && <Image src={photo.image} alt={photo.alt} unoptimized={isUploadedPhoto(photo.image)} fill loading="eager" sizes="(max-width: 690px) 92vw, 570px" />}
         </div>
       </dialog>
     </figure>

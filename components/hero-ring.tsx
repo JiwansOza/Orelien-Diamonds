@@ -9,25 +9,48 @@ export function HeroRing() {
     const target = canvas.current;
     const parent = target?.parentElement;
     const section = parent?.closest("section");
-    if (!target || !parent || !section) return;
+    if (!target || !parent || !section || !("IntersectionObserver" in window)) return;
     const element = target;
     const stage = parent;
     const hero = section;
 
+    const still = stage.querySelector("img");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let stop = () => {};
+    let visible = false;
+    let started = false;
     let run = 0;
+    let schedule = () => {};
+    let dispose = () => {};
 
-    function updateMotion() {
+    function clearScene() {
+      run++;
+      started = false;
+      dispose();
+      dispose = () => {};
+      schedule = () => {};
+    }
+
+    function syncMotion() {
+      if (motion.matches || document.documentElement.dataset.storefrontMotion === "still") {
+        if (started) clearScene();
+        return;
+      }
+      if (!visible || started) return;
+      started = true;
       const currentRun = ++run;
-      stop();
-      stop = () => {};
-      if (motion.matches || document.documentElement.dataset.storefrontMotion === "still") return;
 
-      const context = element.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
-      if (!context) return;
+      async function prepare() {
+        await still?.decode().catch(() => {});
+        await new Promise<void>((resolve) => {
+          if ("requestIdleCallback" in window) window.requestIdleCallback(() => resolve(), { timeout: 700 });
+          else setTimeout(resolve, 0);
+        });
+        if (currentRun !== run) return;
 
-      void import("@/lib/hero-ring-scene").then(({ createHeroRing }) => {
+        const context = element.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
+        if (!context) return;
+
+        const { createHeroRing } = await import("@/lib/hero-ring-scene");
         if (currentRun !== run || context.isContextLost()) return;
         const ring = createHeroRing(element, context);
         let frame: number | undefined;
@@ -36,59 +59,64 @@ export function HeroRing() {
 
         function draw() {
           frame = undefined;
-          const bounds = hero.getBoundingClientRect();
-          if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) return;
+          if (!visible) return;
           const width = stage.clientWidth;
           const height = stage.clientHeight;
           if (!width || !height) return;
-
           if (width !== lastWidth || height !== lastHeight) {
             ring.resize(width, height);
             lastWidth = width;
             lastHeight = height;
           }
+          const bounds = hero.getBoundingClientRect();
           const progress = Math.max(0, Math.min(1, -bounds.top / Math.min(bounds.height * 0.7, 520)));
           ring.draw(progress);
-          element.dataset.ready = "";
+          element.setAttribute("data-ready", "");
         }
 
-        function schedule() {
-          if (frame === undefined) frame = window.requestAnimationFrame(draw);
-        }
+        schedule = () => {
+          if (visible && frame === undefined) frame = window.requestAnimationFrame(draw);
+        };
 
         const resize = new ResizeObserver(schedule);
         resize.observe(stage);
         window.addEventListener("scroll", schedule, { passive: true });
-        stop = () => {
+        dispose = () => {
           if (frame !== undefined) window.cancelAnimationFrame(frame);
           window.removeEventListener("scroll", schedule);
           resize.disconnect();
-          delete element.dataset.ready;
+          element.removeAttribute("data-ready");
           ring.dispose();
         };
         schedule();
-      }).catch(() => { delete element.dataset.ready; });
+      }
+
+      void prepare().catch(() => { element.removeAttribute("data-ready"); });
     }
 
     function contextLost(event: Event) {
       event.preventDefault();
-      run++;
-      stop();
-      stop = () => {};
+      clearScene();
     }
 
+    const viewport = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncMotion();
+      schedule();
+    });
+    viewport.observe(stage);
     element.addEventListener("webglcontextlost", contextLost);
-    element.addEventListener("webglcontextrestored", updateMotion);
-    motion.addEventListener("change", updateMotion);
-    window.addEventListener("orelien:motion", updateMotion);
-    updateMotion();
+    element.addEventListener("webglcontextrestored", syncMotion);
+    motion.addEventListener("change", syncMotion);
+    window.addEventListener("orelien:motion", syncMotion);
+
     return () => {
-      run++;
-      stop();
-      motion.removeEventListener("change", updateMotion);
-      window.removeEventListener("orelien:motion", updateMotion);
+      clearScene();
+      viewport.disconnect();
+      motion.removeEventListener("change", syncMotion);
+      window.removeEventListener("orelien:motion", syncMotion);
       element.removeEventListener("webglcontextlost", contextLost);
-      element.removeEventListener("webglcontextrestored", updateMotion);
+      element.removeEventListener("webglcontextrestored", syncMotion);
     };
   }, []);
 
