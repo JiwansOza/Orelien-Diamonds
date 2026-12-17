@@ -5,7 +5,13 @@ import { demoProducts, demoStock } from "./demo-catalogue";
 async function seedCatalogue() {
   const db = getDb();
   try {
-    await db.$transaction(async (transaction) => {
+    const seeded = await db.$transaction(async (transaction) => {
+      if (process.argv.includes("--if-empty")) {
+        // Block concurrent catalogue imports until the empty check and insert commit.
+        await transaction.$executeRaw`LOCK TABLE "Product" IN SHARE ROW EXCLUSIVE MODE`;
+        const existing = await transaction.product.findFirst({ select: { id: true } });
+        if (existing) return false;
+      }
       for (const [displayOrder, { variants, sizes, ...product }] of demoProducts.entries()) {
         const stored = await transaction.product.upsert({
           where: { id: product.id },
@@ -42,8 +48,11 @@ async function seedCatalogue() {
           });
         }
       }
-    });
-    console.log("Demo catalogue, variants and inventory are seeded.");
+      return true;
+    }, { timeout: 30_000 });
+    console.log(seeded
+      ? "Demo catalogue, variants and inventory are seeded."
+      : "Catalogue already contains products. Demo import skipped.");
   } finally {
     await db.$disconnect();
   }
