@@ -14,15 +14,24 @@ export function getDb() {
   if (!connectionString) throw new Error("DATABASE_URL is required for the Orelien catalogue.");
 
   const url = new URL(connectionString);
-  const suppliedProject = url.hostname === "db.kystqcjcstfukpcumyvi.supabase.co"
-    || (url.hostname.endsWith(".pooler.supabase.com") && url.username === "postgres.kystqcjcstfukpcumyvi");
+  const suppliedPooler = url.hostname.endsWith(".pooler.supabase.com")
+    && url.username === "postgres.kystqcjcstfukpcumyvi";
+  const suppliedProject = url.hostname === "db.kystqcjcstfukpcumyvi.supabase.co" || suppliedPooler;
   const ca = process.env.DATABASE_SSL_CA?.trim() || (suppliedProject ? supabaseRoot.pem : undefined);
-  const options = { connectionString, max: 5, connectionTimeoutMillis: 5000 };
+  const serverlessPooler = suppliedPooler && process.env.VERCEL_ENV === "production";
+  // Vercel instances share connections through Supabase's transaction pooler.
+  // The Prisma migration CLI still uses the configured session or direct URL.
+  if (serverlessPooler && (!url.port || url.port === "5432")) url.port = "6543";
   if (ca) {
     // pg URL SSL parameters override the explicit TLS configuration.
     for (const parameter of ["ssl", "sslmode", "sslrootcert", "sslcert", "sslkey"]) url.searchParams.delete(parameter);
-    options.connectionString = url.href;
   }
+  const options = {
+    connectionString: url.href,
+    max: serverlessPooler ? 2 : 5,
+    connectionTimeoutMillis: 5000,
+    idleTimeoutMillis: serverlessPooler ? 3000 : 10000,
+  };
   const adapter = new PrismaPg(ca ? { ...options, ssl: { ca, rejectUnauthorized: true } } : options);
   state.orelienPrisma = new PrismaClient({ adapter });
   return state.orelienPrisma;
