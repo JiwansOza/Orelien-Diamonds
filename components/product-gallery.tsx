@@ -18,7 +18,7 @@ export function ProductGallery({ product }: { product: Product }) {
   const dialogTitle = useId();
 
   return (
-    <figure className="detail-gallery">
+    <figure className={photos.length === 1 ? "detail-gallery" : "detail-gallery detail-gallery-with-views"}>
       <div className={`detail-photo photo-view-${photoView}`}>
         <Image src={photo.image} alt={photo.alt} unoptimized={isUploadedPhoto(photo.image)} fill loading="eager" fetchPriority={selected === 0 ? "high" : "auto"} sizes="(max-width: 780px) 92vw, 48vw" />
         <button type="button" className="icon-control gallery-zoom" aria-label="Enlarge product photo"

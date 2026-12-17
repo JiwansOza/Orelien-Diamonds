@@ -3,6 +3,7 @@
 import type { KeyboardEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { categoryTiles, collectionPath, productsFor, isUploadedPhoto } from "@/lib/catalog";
 import { ProductCard } from "./product-card";
 import { usePreview } from "./preview-provider";
@@ -67,7 +68,7 @@ export function BrowseCategories() {
           return (
             <Link href={collectionPath(category, collections)} key={category} className="category-tile" data-reveal>
               <span className="category-photo"><Image src={item.image} unoptimized={isUploadedPhoto(item.image)} alt="" fill loading="lazy" sizes="(max-width: 650px) 45vw, 20vw" /></span>
-              <span>{titles.get(category) ?? label}</span>
+              <span className="category-label">{titles.get(category) ?? label}<ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" /></span>
             </Link>
           );
         })}

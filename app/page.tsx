@@ -20,17 +20,38 @@ export default async function Home() {
   const content = await getStorefrontContent();
   return (
     <SiteFrame>
-      <section className="hero" aria-labelledby="hero-title">
+      <section className="campaign" aria-labelledby="hero-title">
+        <div className="campaign-copy">
+          <div data-reveal>
+            <p className="eyebrow">Lab-grown diamond jewellery</p>
+            <h1 id="hero-title"><span>PURE.</span> <span>ELEGANT.</span> <em>FOREVER.</em></h1>
+            <p className="campaign-intro">{content?.homepageIntro ?? "Fine jewellery for the moments you make your own."}</p>
+            <Link className="outline-button filled-button campaign-shop" href="/collections">
+              Explore the collection <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+        <div className="campaign-photo">
+          <Image src={media.campaign} alt="Woman wearing a yellow gold solitaire ring and a diamond stud" fill preload
+            fetchPriority="high" sizes="(max-width: 720px) 100vw, 59vw" />
+        </div>
+      </section>
+
+      <BrowseCategories />
+      <Collection />
+
+      <section className="hero ring-feature" aria-labelledby="ring-feature-title">
         <div className="page-wrap hero-layout">
           <div className="hero-text" data-reveal>
-            <p className="eyebrow">Lab-grown diamond jewellery</p>
-            <h1 id="hero-title"><span>PURE.</span><span>ELEGANT.</span><span>FOREVER.</span></h1>
-            <p>{content?.homepageIntro ?? "Fine jewellery for the moments you make your own."}</p>
-            <Link className="outline-button hero-shop" href="/collections">Explore the collection <ArrowUpRight size={15} aria-hidden="true" /></Link>
+            <h2 id="ring-feature-title">The solitaire, in every light.</h2>
+            <p>See how a single stone catches the light as the ring turns.</p>
+            <Link className="outline-button hero-shop" href="/collections/engagement-rings">
+              Explore engagement rings <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
           </div>
           <div className="hero-visual">
-            <Image src={media.ringStill} alt="Round solitaire diamond set in a polished gold ring" fill preload
-              sizes="(max-width: 700px) 94vw, 52vw" className="ring-still" />
+            <Image src={media.ringStill} alt="Round solitaire diamond set in a polished gold ring" fill loading="lazy"
+              sizes="(max-width: 720px) 94vw, 52vw" className="ring-still" />
             <HeroRing />
           </div>
           <p className="hero-scroll"><ArrowDown size={15} aria-hidden="true" /> Scroll to turn the ring</p>
@@ -49,8 +70,6 @@ export default async function Home() {
           </div>
         </div>
       </section>
-
-      <Collection />
 
       <section className="heritage" id="heritage" aria-labelledby="heritage-title">
         <div className="page-wrap heritage-layout">
@@ -80,8 +99,6 @@ export default async function Home() {
           </Link>
         </div>
       </section>
-
-      <BrowseCategories />
 
       <section className="bespoke" id="bespoke" aria-labelledby="bespoke-title">
         <div className="page-wrap bespoke-layout">

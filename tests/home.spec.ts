@@ -9,7 +9,7 @@ for (const width of widths) {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/PURE\.\s*ELEGANT\.\s*FOREVER\./);
-    const hero = page.getByAltText(/Round solitaire diamond/);
+    const hero = page.getByAltText(/Woman wearing a yellow gold solitaire ring/);
     await expect(hero).toBeVisible();
     await expect.poll(() => hero.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
     await expect(page.getByRole("heading", { name: "Our Signature Collection" })).toBeVisible();
