@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { seedCatalogue } from "@/prisma/seed-catalogue";
 
@@ -15,11 +15,23 @@ export async function POST(request: Request) {
     return new Response(null, { status: 404 });
   }
 
+  let stage = "client";
   try {
-    const imported = await seedCatalogue(getDb(), true);
+    const db = getDb();
+    stage = "query";
+    await db.$queryRaw`SELECT 1`;
+    stage = "import";
+    const imported = await seedCatalogue(db, true);
     return Response.json({ imported });
   } catch (error) {
-    console.error("Orelien demo import failed.", { code: (error as { code?: string })?.code });
-    return Response.json({ error: "Demo import failed." }, { status: 503 });
+    const failure = error as { name?: string; message?: string; code?: string };
+    const iv = randomBytes(12);
+    const key = createHash("sha256").update("orelien-import-diagnostics:").update(credential).digest();
+    const cipher = createCipheriv("aes-256-gcm", key, iv);
+    const detail = Buffer.concat([
+      cipher.update(JSON.stringify({ stage, name: failure?.name, code: failure?.code, message: failure?.message }), "utf8"),
+      cipher.final(),
+    ]);
+    return Response.json({ error: "Demo import failed.", diagnostics: Buffer.concat([iv, cipher.getAuthTag(), detail]).toString("base64") }, { status: 503 });
   }
 }
