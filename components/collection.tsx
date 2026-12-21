@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { categoryTiles, collectionPath, productsFor, isUploadedPhoto } from "@/lib/catalog";
+import { categoryPhotography } from "@/lib/media";
 import { ProductCard } from "./product-card";
 import { usePreview } from "./preview-provider";
 
@@ -58,16 +59,23 @@ export function BrowseCategories() {
   });
   return (
     <section className="section page-wrap browse" id="categories" aria-labelledby="browse-title">
-      <div className="section-head" data-reveal>
+      <div className="section-head browse-heading" data-reveal>
         <h2 id="browse-title">Choose by Category</h2>
+        <Link className="text-link" href="/collections">View all jewellery <ArrowUpRight size={15} aria-hidden="true" /></Link>
       </div>
       <div className="browse-grid">
         {tiles.map(({ id: category, label }) => {
           const item = productsFor(products, category)[0];
           if (!item) return null;
+          const image = categoryPhotography.get(category)?.src ?? item.image;
+          const featured = category === "engagement";
           return (
-            <Link href={collectionPath(category, collections)} key={category} className="category-tile" data-reveal>
-              <span className="category-photo"><Image src={item.image} unoptimized={isUploadedPhoto(item.image)} alt="" fill loading="lazy" sizes="(max-width: 650px) 45vw, 20vw" /></span>
+            <Link href={collectionPath(category, collections)} key={category}
+              className={featured ? "category-tile category-tile-featured" : "category-tile"} data-reveal>
+              <span className="category-photo">
+                <Image src={image} unoptimized={isUploadedPhoto(image)} alt="" fill loading="lazy"
+                  sizes={`(max-width: 640px) ${featured ? "90vw" : "44vw"}, (max-width: 1020px) 30vw, 18vw`} />
+              </span>
               <span className="category-label">{titles.get(category) ?? label}<ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" /></span>
             </Link>
           );

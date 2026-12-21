@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { collectionPath, productsFor, type Collection, isUploadedPhoto } from "@/lib/catalog";
 import { getCatalogue, getCollections, getStorefrontContent } from "@/lib/catalogue-server";
-import { media } from "@/lib/media";
+import { categoryPhotography, media } from "@/lib/media";
 import { Breadcrumbs } from "./breadcrumbs";
 import { CatalogueGrid } from "./catalogue-grid";
 import { SiteFrame } from "./site-frame";
@@ -10,8 +10,10 @@ import { SiteFrame } from "./site-frame";
 export async function CollectionPage({ collection }: { collection: Collection }) {
   const [products, categories, content] = await Promise.all([getCatalogue(), getCollections(), getStorefrontContent()]);
   const items = productsFor(products, collection.id);
-  const editorial = collection.id === "all" || collection.id === "custom";
   const item = items[0];
+  const categoryPhoto = categoryPhotography.get(collection.id);
+  const displayItem = collection.id !== "all" && collection.id !== "custom" && !categoryPhoto ? item : undefined;
+  const image = categoryPhoto?.src ?? displayItem?.image ?? media.sizes;
   return (
     <SiteFrame>
       <div className="page-wrap catalog-page">
@@ -23,9 +25,9 @@ export async function CollectionPage({ collection }: { collection: Collection })
             <h1>{collection.title}{collection.id === "all" && <em>Made to be worn.</em>}</h1>
             <p>{collection.description}</p>
           </div>
-          <div className={`catalogue-hero-photo${editorial || !item ? "" : " catalogue-hero-photo-product"}`}>
-            <Image src={editorial || !item ? media.sizes : item.image} unoptimized={Boolean(!editorial && item && isUploadedPhoto(item.image))}
-              alt={editorial || !item ? "Three solitaire diamond rings worn on a hand against ivory silk" : item.alt}
+          <div className={`catalogue-hero-photo${displayItem ? " catalogue-hero-photo-product" : ""}`}>
+            <Image src={image} unoptimized={isUploadedPhoto(image)}
+              alt={categoryPhoto?.alt ?? displayItem?.alt ?? "Three solitaire diamond rings worn on a hand against ivory silk"}
               fill loading="eager" fetchPriority="high" sizes="(max-width: 700px) 92vw, 47vw" />
           </div>
         </header>
