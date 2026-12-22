@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Expand, X } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type TouchEvent } from "react";
 import { isUploadedPhoto, type Product } from "@/lib/catalog";
 
 const views = [{ id: "full", label: "Full product view" }, { id: "detail", label: "Close-up view" }] as const;
@@ -16,10 +16,34 @@ export function ProductGallery({ product }: { product: Product }) {
   const photoView = photos.length ? "full" : view;
   const dialog = useRef<HTMLDialogElement>(null);
   const dialogTitle = useId();
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+
+  function finishSwipe(event: TouchEvent<HTMLDivElement>) {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start) return;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+    const distance = touch.clientX - start.x;
+    if (Math.abs(distance) < 42 || Math.abs(distance) <= Math.abs(touch.clientY - start.y)) return;
+
+    const direction = distance < 0 ? 1 : -1;
+    if (photos.length > 1) {
+      setSelected((current) => Math.min(photos.length - 1, Math.max(0, current + direction)));
+    } else if (photos.length === 0) {
+      setView(direction === 1 ? "detail" : "full");
+    }
+  }
 
   return (
     <figure className={photos.length === 1 ? "detail-gallery" : "detail-gallery detail-gallery-with-views"}>
-      <div className={`detail-photo photo-view-${photoView}`}>
+      <div className={`detail-photo photo-view-${photoView}`}
+        onTouchStart={(event) => {
+          const touch = event.touches[0];
+          swipeStart.current = event.touches.length === 1 && touch ? { x: touch.clientX, y: touch.clientY } : null;
+        }}
+        onTouchCancel={() => { swipeStart.current = null; }}
+        onTouchEnd={finishSwipe}>
         <Image src={photo.image} alt={photo.alt} unoptimized={isUploadedPhoto(photo.image)} fill loading="eager" fetchPriority={selected === 0 ? "high" : "auto"} sizes="(max-width: 780px) 92vw, 48vw" />
         <button type="button" className="icon-control gallery-zoom" aria-label="Enlarge product photo"
           onClick={() => {
@@ -40,7 +64,7 @@ export function ProductGallery({ product }: { product: Product }) {
           </button>
         ))}
       </div>}
-      {!isUploadedPhoto(photo.image) && <figcaption>Concept photography. The selected configuration may differ from the image.</figcaption>}
+      {!isUploadedPhoto(photo.image) && <figcaption>Images illustrate the design. Appearance varies with the selected configuration.</figcaption>}
       <dialog className="gallery-dialog" ref={dialog} onClose={() => setEnlarged(false)} aria-labelledby={dialogTitle}>
         <div className="dialog-top">
           <h2 id={dialogTitle}>{product.name}</h2>

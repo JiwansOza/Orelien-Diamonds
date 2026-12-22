@@ -9,7 +9,7 @@ import { bagCount, bagLineKey, resolveSelection } from "@/lib/storefront";
 import { usePreview } from "./preview-provider";
 
 export function ShoppingBagPage() {
-  const { preferences: { bag, country, currency }, products, changeBagQuantity, removeBagLine } = usePreview();
+  const { preferences: { bag, country, currency }, products, showCommercialDetails, changeBagQuantity, removeBagLine } = usePreview();
   const [message, setMessage] = useState("");
   const rows = bag.map((line) => ({ line, resolved: resolveSelection(line, products) }));
   const quantity = bagCount(bag);
@@ -44,7 +44,7 @@ export function ShoppingBagPage() {
                   );
                 }
                 const { product, variant } = resolved;
-                const inStock = variant.availableSizes.includes(line.size);
+                const inStock = !showCommercialDetails || variant.availableSizes.includes(line.size);
                 const detail = [variant.metal, variant.shape, formatCarat(variant.carat), product.sizes && `${product.sizes.label} ${line.size}`].filter(Boolean);
                 const label = `${product.name}, ${detail.join(", ")}`;
                 return (
@@ -56,7 +56,7 @@ export function ShoppingBagPage() {
                       <h2><Link href={productPath(product)}>{product.name}</Link></h2>
                       <p>{detail.join(" · ")}</p>
                       {!inStock && <p>Out of stock</p>}
-                      <p className="bag-unit-price">{formatPrice(variant.price, currency, country)} each</p>
+                      {showCommercialDetails && <p className="bag-unit-price">{formatPrice(variant.price, currency, country)} each</p>}
                       <div className="bag-item-controls">
                         <div className="bag-quantity" role="group" aria-label={`Quantity for ${label}`}>
                           <button type="button" className="icon-control" aria-label={`Decrease quantity for ${label}`} disabled={line.quantity === 1}
@@ -76,10 +76,10 @@ export function ShoppingBagPage() {
           </div>
           <aside className="bag-summary" aria-labelledby="bag-summary-title">
             <h2 id="bag-summary-title">Bag summary</h2>
-            <dl>
-              <div><dt>Demo subtotal</dt><dd aria-live="polite">{subtotalText}</dd></div>
-            </dl>
-            <p>Items are saved in this browser for preview. Checkout and payments are off.</p>
+            {showCommercialDetails && <dl>
+              <div><dt>Subtotal</dt><dd aria-live="polite">{subtotalText}</dd></div>
+            </dl>}
+            <p>Items are saved in this browser. <Link className="text-link" href="/contact">Enquire about your selection</Link></p>
           </aside>
         </div>
       ) : (

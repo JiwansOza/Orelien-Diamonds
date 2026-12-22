@@ -26,14 +26,14 @@ export default async function Home() {
             <p className="eyebrow">Lab-grown diamond jewellery</p>
             <h1 id="hero-title"><span>PURE.</span> <span>ELEGANT.</span> <em>FOREVER.</em></h1>
             <p className="campaign-intro">{content?.homepageIntro ?? "Fine jewellery for the moments you make your own."}</p>
-            <Link className="outline-button filled-button campaign-shop" href="/collections">
+            <Link className="outline-button campaign-shop" href="/collections">
               Explore the collection <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </div>
         </div>
         <div className="campaign-photo">
           <Image src={media.campaign} alt="Woman wearing a yellow gold solitaire ring and a diamond stud" fill preload
-            fetchPriority="high" sizes="(max-width: 720px) 100vw, 59vw" />
+            fetchPriority="high" sizes="100vw" />
         </div>
       </section>
 
@@ -58,16 +58,15 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="clarity" id="diamonds" aria-labelledby="clarity-title">
-        <div className="page-wrap clarity-layout" data-reveal>
-          <div>
-            <p className="eyebrow">Diamond education</p>
-            <h2 id="clarity-title">Clarity in every detail.</h2>
+      <section className="bespoke" id="bespoke" aria-labelledby="bespoke-title">
+        <div className="page-wrap bespoke-layout">
+          <div className="editorial-text" data-reveal>
+            <p className="eyebrow">Bespoke Jewellery</p>
+            <h2 id="bespoke-title">A piece of<br />your story.</h2>
+            <p>Begin with a stone, a sketch or an occasion. Explore the choices that make a piece yours, from the shape of the diamond to the finish of the metal.</p>
+            <Link className="outline-button" href="/bespoke">Explore Bespoke</Link>
           </div>
-          <div>
-            <p>Clarity describes the presence of internal inclusions and surface blemishes. A trained grader assesses their size, position and visibility under <span className="numeric">10×</span> magnification.</p>
-            <Link className="text-link" href="/education#clarity">View more <ArrowUpRight aria-hidden="true" size={15} strokeWidth={1.5} /></Link>
-          </div>
+          <div className="editorial-photo bespoke-photo" data-reveal data-scroll-photo><Image src={media.sizes} alt="Yellow gold solitaire diamond rings worn on a hand" fill loading="lazy" sizes="(max-width: 720px) 94vw, 54vw" /></div>
         </div>
       </section>
 
@@ -79,6 +78,19 @@ export default async function Home() {
             <h2 id="heritage-title">From diamond<br />to fine jewellery.</h2>
             <p>Orelien’s approach draws on Vraj Lase’s diamond-processing heritage. It pairs an understanding of the stone with an eye for jewellery made to be worn often.</p>
             <Link className="text-link" href="/about">Discover our approach <ArrowUpRight aria-hidden="true" size={15} strokeWidth={1.5} /></Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="clarity" id="diamonds" aria-labelledby="clarity-title">
+        <div className="page-wrap clarity-layout" data-reveal>
+          <div>
+            <p className="eyebrow">Diamond education</p>
+            <h2 id="clarity-title">Clarity in every detail.</h2>
+          </div>
+          <div>
+            <p>Clarity describes the presence of internal inclusions and surface blemishes. A trained grader assesses their size, position and visibility under <span className="numeric">10×</span> magnification.</p>
+            <Link className="text-link" href="/education#clarity">View more <ArrowUpRight aria-hidden="true" size={15} strokeWidth={1.5} /></Link>
           </div>
         </div>
       </section>
@@ -97,18 +109,6 @@ export default async function Home() {
             <span className="education-photo"><Image src={media.sizes} alt="Three solitaire rings with different centre-stone sizes worn on a hand" fill loading="lazy" sizes="(max-width: 650px) 94vw, 48vw" /></span>
             <span className="education-copy"><span className="education-heading">Diamond Sizes Guide</span><span>Carat weight and visible size</span></span>
           </Link>
-        </div>
-      </section>
-
-      <section className="bespoke" id="bespoke" aria-labelledby="bespoke-title">
-        <div className="page-wrap bespoke-layout">
-          <div className="editorial-text" data-reveal>
-            <p className="eyebrow">Bespoke Jewellery</p>
-            <h2 id="bespoke-title">A piece of<br />your story.</h2>
-            <p>Begin with a stone, a sketch or an occasion. Explore the choices that make a piece yours, from the shape of the diamond to the finish of the metal.</p>
-            <Link className="outline-button" href="/bespoke">Explore Bespoke</Link>
-          </div>
-          <div className="editorial-photo bespoke-photo" data-reveal data-scroll-photo><Image src={media.sizes} alt="Yellow gold solitaire diamond rings worn on a hand" fill loading="lazy" sizes="(max-width: 720px) 94vw, 54vw" /></div>
         </div>
       </section>
 

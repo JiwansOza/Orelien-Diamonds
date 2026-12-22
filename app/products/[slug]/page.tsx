@@ -61,7 +61,7 @@ export default async function ProductPage({ params }: Props) {
         <section className="detail-information" data-reveal aria-label="Product information">
           <details>
             <summary>Diamond specifications</summary>
-            <p>The total weight in each demo configuration refers to the diamonds in the piece. Stone count, measurements, grading and any report will be confirmed against approved product records.</p>
+            <p>Total carat weight describes the combined weight of the diamonds in the piece. For measurements and grading information, contact us about your selected configuration.</p>
             <Link href="/education" className="text-link">Explore diamond education</Link>
           </details>
           <details>

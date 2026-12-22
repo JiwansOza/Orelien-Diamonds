@@ -33,7 +33,7 @@ export function ComparisonChoice({ product, variant }: { product: Product; varia
 }
 
 export function ComparisonDrawer() {
-  const { preferences: { comparison, country, currency }, products, toggleComparison } = usePreview();
+  const { preferences: { comparison, country, currency }, products, toggleComparison, showCommercialDetails } = usePreview();
   const dialog = useRef<HTMLDialogElement>(null);
   const headingId = useId();
   const resolved = comparison.flatMap((selection) => {
@@ -48,7 +48,7 @@ export function ComparisonDrawer() {
     { label: "Metal", cells: resolved.map(({ variant }) => variant.metal) },
     { label: "Diamond shape", cells: resolved.map(({ variant }) => variant.shape) },
     { label: "Total carat weight", numeric: true, cells: resolved.map(({ variant }) => formatCarat(variant.carat)) },
-    { label: "Demo price", numeric: true, cells: resolved.map(({ variant }) => formatPrice(variant.price, currency, country)) },
+    ...(showCommercialDetails ? [{ label: "Price", numeric: true, cells: resolved.map(({ variant }) => formatPrice(variant.price, currency, country)) }] : []),
   ];
 
   return (
@@ -62,7 +62,7 @@ export function ComparisonDrawer() {
           </button>
         </div>
         <table className="comparison-table">
-          <caption className="sr-only">Comparison of selected demonstration configurations</caption>
+          <caption className="sr-only">Comparison of selected jewellery configurations</caption>
           <thead>
             <tr>
               <th scope="col" className="comparison-spec-label"><span className="sr-only">Specification</span></th>

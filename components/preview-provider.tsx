@@ -17,6 +17,7 @@ type AddResult = "added" | Exclude<InventoryStatus, "available">;
 
 type Preview = {
   products: Product[];
+  showCommercialDetails: boolean;
   collections: readonly Collection[];
   preferences: Preferences;
   category: Category;
@@ -118,7 +119,9 @@ const initialCategory = (): Category => "all";
 
 const PreviewContext = createContext<Preview | null>(null);
 
-export function PreviewProvider({ children, products, collections }: { children: React.ReactNode; products: Product[]; collections: readonly Collection[] }) {
+export function PreviewProvider({ children, products, collections, showCommercialDetails }: {
+  children: React.ReactNode; products: Product[]; collections: readonly Collection[]; showCommercialDetails: boolean;
+}) {
   const preferences = useSyncExternalStore(subscribe, getPreferences, () => defaultPreferences);
   const locationCategory = useSyncExternalStore(subscribeToLocation, readCategory, initialCategory);
   const [selectedCategory, setCategory] = useState<Category | null>(null);
@@ -132,6 +135,7 @@ export function PreviewProvider({ children, products, collections }: { children:
     <PreviewContext.Provider value={{
       products,
       collections,
+      showCommercialDetails,
       preferences: { ...preferences, comparison: preferences.comparison.filter((selection) => resolveSelection(selection, products)) },
       category,
       chooseCategory,
@@ -152,8 +156,10 @@ export function PreviewProvider({ children, products, collections }: { children:
         const existing = current.bag.find((entry) => bagLineKey(entry) === key);
         const quantity = (existing?.quantity ?? 0) + 1;
         if (!Number.isSafeInteger(quantity)) return { next: current, result: "unavailable" };
-        const status = await checkInventory(selection, size, quantity);
-        if (status !== "available") return { next: current, result: status };
+        if (showCommercialDetails) {
+          const status = await checkInventory(selection, size, quantity);
+          if (status !== "available") return { next: current, result: status };
+        }
 
         const bag = existing
           ? current.bag.map((entry) => entry === existing ? { ...entry, quantity } : entry)
@@ -165,7 +171,7 @@ export function PreviewProvider({ children, products, collections }: { children:
         if (!existing) return { next: current, result: undefined };
         const quantity = existing.quantity + amount;
         if (!Number.isSafeInteger(quantity) || quantity < 1) return { next: current, result: undefined };
-        if (amount > 0) {
+        if (amount > 0 && showCommercialDetails) {
           const status = await checkInventory(existing, existing.size, quantity);
           if (status !== "available") return { next: current, result: status };
         }

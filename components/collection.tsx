@@ -41,7 +41,6 @@ export function Collection() {
       <div id="collection-panel" role="tabpanel" aria-labelledby={`category-tab-${category}`} tabIndex={0} className="product-grid">
         {filtered.map((product) => <ProductCard key={product.id} product={product} />)}
       </div>
-      <p className="collection-note">Concept jewellery and demonstration prices.</p>
     </section>
   );
 }

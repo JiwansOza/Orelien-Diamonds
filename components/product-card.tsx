@@ -25,7 +25,7 @@ export function ProductCard({
   allowComparison = false,
   sizes = "(max-width: 720px) 47vw, (max-width: 880px) 32vw, 24vw",
 }: { product: Product; startingVariant?: Variant; allowComparison?: boolean; sizes?: string }) {
-  const { preferences } = usePreview();
+  const { preferences, showCommercialDetails } = usePreview();
   return (
     <article className="product-card" data-reveal id={product.id}>
       <div className="product-photo">
@@ -35,7 +35,7 @@ export function ProductCard({
       <div className="product-caption">
         <p className="product-type">{product.group}</p>
         <h3><Link className="product-card-link" href={productPath(product)}>{product.name}</Link></h3>
-        <p className="numeric">{formatPrice(startingVariant.price, preferences.currency, preferences.country)}</p>
+        {showCommercialDetails && <p className="numeric">{formatPrice(startingVariant.price, preferences.currency, preferences.country)}</p>}
         {allowComparison && <ComparisonChoice product={product} variant={startingVariant} />}
       </div>
     </article>

@@ -10,7 +10,7 @@ const budget = { INR: 100000, USD: 1200, GBP: 950 };
 
 export function CatalogueGrid({ items }: { items: Product[] }) {
   const [filters, setFilters] = useState(blankFilters);
-  const { preferences: { currency, country } } = usePreview();
+  const { preferences: { currency, country }, showCommercialDetails } = usePreview();
   const variants = items.flatMap((item) => item.variants);
   const metals = [...new Set(variants.map((variant) => variant.metal))].sort();
   const shapes = [...new Set(variants.map((variant) => variant.shape))].sort();
@@ -42,19 +42,19 @@ export function CatalogueGrid({ items }: { items: Product[] }) {
     { key: "metal", label: "Metal", options: [["", "Any metal"], ...metals.map((metal) => [metal, metal])] },
     { key: "shape", label: "Diamond shape", options: [["", "Any shape"], ...shapes.map((shape) => [shape, shape])] },
     { key: "carat", label: "Total carat weight", options: [["", "Any weight"], ...carats.map((carat) => [String(carat), formatCarat(carat)])] },
-    { key: "price", label: "Demo price", options: [["", "Any price"], ["under", `Up to ${budgetText}`], ["over", `Above ${budgetText}`]] },
+    { key: "price", label: "Price", options: [["", "Any price"], ["under", `Up to ${budgetText}`], ["over", `Above ${budgetText}`]] },
     { key: "sort", label: "Sort by", options: [["featured", "Featured"], ["price-low", "Price: low to high"], ["price-high", "Price: high to low"], ["name", "Name: A to Z"]] },
   ] as const;
 
   return (
     <div className="catalogue-list">
-      <fieldset className="catalogue-filters">
+      <fieldset className={showCommercialDetails ? "catalogue-filters" : "catalogue-filters catalogue-filters-without-price"}>
         <legend className="sr-only">Filter and sort collection</legend>
-        {fields.map(({ key, label, options }) => (
+        {fields.filter(({ key }) => showCommercialDetails || key !== "price").map(({ key, label, options }) => (
           <label key={key} className="catalogue-field">
             <span>{label}</span>
             <select value={filters[key]} onChange={(event) => setFilters({ ...filters, [key]: event.target.value })}>
-              {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+              {options.filter(([value]) => showCommercialDetails || !value.startsWith("price-")).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
             </select>
           </label>
         ))}
@@ -71,7 +71,6 @@ export function CatalogueGrid({ items }: { items: Product[] }) {
           ))}
         </div>
       ) : <p className="catalogue-empty">No pieces match these filters.</p>}
-      <p className="collection-note">Concept photography and demonstration prices.</p>
     </div>
   );
 }

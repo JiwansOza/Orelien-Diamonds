@@ -9,7 +9,7 @@ export async function EnquirySection({ kind }: { kind: EnquiryKind }) {
     <section className="enquiry-section" id="enquiry" aria-labelledby="enquiry-title">
       <h2 id="enquiry-title">{enquiryKinds[kind]} enquiry</h2>
       {database === "connected" ? <EnquiryForm kind={kind} submissionId={randomUUID()} />
-        : <p>Online enquiries are unavailable during the storefront preview.</p>}
+        : <p>Online enquiries are temporarily unavailable.</p>}
     </section>
   );
 }

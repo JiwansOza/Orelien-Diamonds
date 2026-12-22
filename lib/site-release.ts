@@ -13,6 +13,11 @@ export function indexingEnabled() {
   return process.env.ORELIEN_ALLOW_INDEXING === "true" && Boolean(siteOrigin());
 }
 
+export function publishCatalogueDetails(databaseConnected: boolean) {
+  return process.env.ORELIEN_PUBLISH_CATALOGUE_DETAILS === "true"
+    && (databaseConnected || process.env.NODE_ENV === "development");
+}
+
 export function measurementId() {
   const id = process.env.ORELIEN_GA_MEASUREMENT_ID;
   return id && /^G-[A-Z0-9]+$/.test(id) ? id : undefined;

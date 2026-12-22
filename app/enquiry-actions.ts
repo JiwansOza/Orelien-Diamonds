@@ -6,7 +6,7 @@ import { EnquiryInputError, parseEnquiry } from "@/lib/enquiry-input";
 import { isEnquiryKind, type EnquiryKind, type EnquiryFormState } from "@/lib/enquiries";
 
 export async function submitEnquiry(kind: EnquiryKind, _state: EnquiryFormState, form: FormData): Promise<EnquiryFormState> {
-  if (!hasDatabase()) return { error: "Online enquiries are unavailable during the storefront preview." };
+  if (!hasDatabase()) return { error: "Online enquiries are temporarily unavailable." };
   if (form.get("companyWebsiteCheck")) return { error: "Reload the form before submitting your enquiry." };
   if (!isEnquiryKind(kind)) return { error: "Choose a valid enquiry type." };
 

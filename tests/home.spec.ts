@@ -60,9 +60,11 @@ test("desktop menu, keyboard categories, wishlist, search and currency preferenc
   await region.getByRole("combobox", { name: "Country", exact: true }).selectOption("United States");
   await region.getByRole("combobox", { name: "Currency", exact: true }).selectOption("USD");
   await region.getByRole("button", { name: "Save preferences" }).click();
-  await expect(page.getByText(/Demo price\s*\$735\.00/)).toBeVisible();
+  await expect(region).toBeHidden();
   await page.reload();
-  await expect(page.getByText(/Demo price\s*\$735\.00/)).toBeVisible();
+  await page.getByRole("banner").getByRole("button", { name: "Country, language and currency" }).click();
+  await expect(region.getByRole("combobox", { name: "Country", exact: true })).toHaveValue("United States");
+  await expect(region.getByRole("combobox", { name: "Currency", exact: true })).toHaveValue("USD");
 });
 
 test("mobile navigation and education, bespoke and care links", async ({ page }) => {

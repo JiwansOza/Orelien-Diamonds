@@ -1,6 +1,6 @@
 import { getStorefrontSnapshot } from "@/lib/catalogue-server";
 import { getSocialLinks } from "@/lib/business-contact";
-import { measurementId } from "@/lib/site-release";
+import { measurementId, publishCatalogueDetails } from "@/lib/site-release";
 import { StorefrontPreferences } from "./privacy-controls";
 import Link from "next/link";
 import { Brand, SiteHeader } from "./site-header";
@@ -13,10 +13,9 @@ export async function SiteFrame({ children }: { children: React.ReactNode }) {
   const socialLinks = getSocialLinks();
   const { products, collections, database } = await getStorefrontSnapshot();
   return (
-    <PreviewProvider products={products} collections={collections}>
+    <PreviewProvider products={products} collections={collections} showCommercialDetails={publishCatalogueDetails(database === "connected")}>
       <a href="#main-content" className="skip-link">Skip to content</a>
       <SiteHeader />
-      {database !== "connected" && <p className="storefront-preview-note">Storefront preview. Products, prices and stock shown are for demonstration.</p>}
       <main id="main-content" tabIndex={-1}>{children}</main>
       <ScrollReveal />
       <ComparisonDrawer />

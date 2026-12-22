@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ChevronDown, Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { collectionPath, productPath } from "@/lib/catalog";
 import { bagCount } from "@/lib/storefront";
@@ -33,6 +33,7 @@ const panelTitles: Record<Panel, string> = {
 
 export function SiteHeader() {
   const ready = useSyncExternalStore(subscribeToHydration, hydrationSnapshot, serverHydrationSnapshot);
+  const [compact, setCompact] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [panel, setPanel] = useState<Panel>("search");
@@ -41,6 +42,17 @@ export function SiteHeader() {
   const collectionToggle = useRef<HTMLButtonElement>(null);
   const { preferences, products, collections, toggleSaved } = usePreview();
   const quantity = bagCount(preferences.bag);
+
+  useEffect(() => {
+    const updateHeader = () => {
+      const position = window.scrollY;
+      if (position > 130) setCompact(true);
+      else if (position < 70) setCompact(false);
+    };
+    updateHeader();
+    window.addEventListener("scroll", updateHeader, { passive: true });
+    return () => window.removeEventListener("scroll", updateHeader);
+  }, []);
 
   function openPanel(next: Panel) {
     setPanel(next);
@@ -65,7 +77,7 @@ export function SiteHeader() {
   const icon = { size: 19, strokeWidth: 1.4 };
   return (
     <>
-      <header className="site-header">
+      <header className={compact ? "site-header site-header-compact" : "site-header"}>
         <div className="page-wrap nav-layout">
           <button type="button" className="icon-control mobile-menu" aria-label={mobile ? "Close menu" : "Open menu"}
             aria-expanded={mobile} aria-controls="site-nav" disabled={!ready} onClick={() => setMobile(!mobile)}>
@@ -117,7 +129,7 @@ export function SiteHeader() {
           <IconButton label="Close dialog" onClick={() => dialog.current?.close()}><X {...icon} /></IconButton>
         </div>
         {panel === "search" && (
-          <label className="dialog-field">Search concept jewellery
+          <label className="dialog-field">Search jewellery
             <input type="search" placeholder="Try solitaire or earrings" value={query} onChange={(event) => setQuery(event.target.value)} />
           </label>
         )}

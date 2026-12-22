@@ -2,7 +2,7 @@ import "dotenv/config";
 import { expect, test } from "@playwright/test";
 import { getDb } from "../lib/db";
 
-test("database stock is reflected in size options and checked against bag quantity", async ({ page, request }) => {
+test("database stock powers availability and the public catalogue respects its visibility setting", async ({ page, request }) => {
   const db = getDb();
   const product = await db.product.findUniqueOrThrow({
     where: { id: "aurelia" },
@@ -33,7 +33,10 @@ test("database stock is reflected in size options and checked against bag quanti
   await page.getByRole("combobox", { name: "Metal", exact: true }).selectOption(variant.metal);
   await page.getByRole("combobox", { name: "Diamond shape", exact: true }).selectOption(variant.shape);
   const sizes = page.getByRole("combobox", { name: "Ring size", exact: true });
-  await expect(sizes.locator(`option[value="${soldOut.size}"]`)).toBeDisabled();
+  const published = process.env.ORELIEN_PUBLISH_CATALOGUE_DETAILS === "true";
+  const unstockedOption = sizes.locator(`option[value="${soldOut.size}"]`);
+  if (published) await expect(unstockedOption).toBeDisabled();
+  else await expect(unstockedOption).toBeEnabled();
   await expect(sizes.locator(`option[value="${stocked.size}"]`)).toBeEnabled();
 
   await page.evaluate((line) => {
@@ -41,8 +44,9 @@ test("database stock is reflected in size options and checked against bag quanti
   }, { ...selection, size: stocked.size, quantity: stocked.quantity });
   await page.goto("/bag");
   await page.getByRole("button", { name: /Increase quantity/ }).click();
-  await expect(page.getByText("The requested quantity is unavailable.")).toBeVisible();
-  await expect(page.getByText(`${stocked.quantity} items`, { exact: true })).toBeVisible();
+  if (published) await expect(page.getByText("The requested quantity is unavailable.")).toBeVisible();
+  const expectedQuantity = stocked.quantity + Number(!published);
+  await expect(page.getByText(`${expectedQuantity} ${expectedQuantity === 1 ? "item" : "items"}`, { exact: true })).toBeVisible();
 
   const inventory = await db.variantInventory.findUniqueOrThrow({
     where: { variantId_size: { variantId: variant.id, size: stocked.size } },
